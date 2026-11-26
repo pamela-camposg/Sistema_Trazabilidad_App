@@ -16,28 +16,38 @@
     --borde:#e4e4e7; --texto:#3f3f46; --gris:#71717a; --gris-2:#a1a1aa; --error:#B3261E; --ok:#1B7F3B;
   }
   *{ box-sizing:border-box }
-  html,body{ margin:0; padding:0; background:var(--fondo); color:var(--texto); overflow-x:clip;
+  html{ background:var(--fondo) }
+  body{ background:transparent }   /* así la marca de agua (z-index -1) se ve sobre el fondo */
+  html,body{ margin:0; padding:0; color:var(--texto); overflow-x:clip;
     font-family:"Neo Sans","Neo Sans W01","Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     font-size:16px; -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased }
   ::selection{ background:var(--neon); color:var(--tinta) }
 
   /* Marca de agua: la "a" de Ambipar, como en la herramienta */
-  .marca-agua{ position:fixed; left:-260px; top:40px; width:620px; height:620px; opacity:.13; pointer-events:none; z-index:-1 }
+  .marca-agua{ position:fixed; left:-277px; top:-18px; width:716px; height:716px; opacity:.17; pointer-events:none; z-index:-1; user-select:none }
+  .marca-agua img{ width:100%; height:100%; object-fit:contain; display:block }
 
   /* Barra superior lima */
   header{ position:sticky; top:0; z-index:5; background:var(--neon); color:var(--tinta) }
   header .dentro{ max-width:640px; margin:0 auto; height:64px; padding:0 16px; display:flex; align-items:center; gap:14px }
-  header .logo{ height:26px; width:auto; flex:0 0 auto }
+  header .logo{ height:28px; width:auto; flex:0 0 auto; display:block }
+  @media (min-width:640px){ header .dentro{ height:80px; gap:24px } header .logo{ height:32px } header h1{ font-size:17px } }
   header .separador{ width:1px; height:30px; background:rgba(3,23,22,.25); flex:0 0 auto }
   header .textos{ min-width:0; line-height:1.2 }
   header h1{ margin:0; font-size:16px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
   header p{ margin:2px 0 0; font-size:12.5px; color:rgba(3,23,22,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 
-  main{ max-width:640px; margin:0 auto; padding:26px 16px 120px }
+  main{ max-width:640px; margin:0 auto; padding:26px 16px 36px }
   .portada{ margin:0 2px 18px }
   .portada .raya{ display:block; width:40px; height:3px; background:var(--neon); margin-bottom:14px }
   .portada h2{ margin:0; font-size:26px; font-weight:500; color:var(--tinta); letter-spacing:-.01em; line-height:1.15 }
   .portada p{ margin:8px 0 0; font-size:14px; color:var(--gris); line-height:1.55 }
+  .titulo-portada{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 12px }
+  .etiqueta{ display:inline-block; border-radius:4px; background:#e9e9ec; padding:3px 8px; font-size:10px; font-weight:500;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--gris); white-space:nowrap }
+  /* Pie igual al del sistema */
+  footer{ border-top:1px solid var(--borde); background:#fff }
+  footer .dentro{ max-width:640px; margin:0 auto; padding:22px 16px calc(96px + env(safe-area-inset-bottom)); font-size:12px; color:var(--gris-2); line-height:1.5 }
 
   /* Tarjetas numeradas 01, 02… (como los pasos de la herramienta) */
   #p-form{ counter-reset:paso }
@@ -132,14 +142,21 @@
 </style>
 </head>
 <body>
+<!-- Marca de agua: la "a" de Ambipar, la misma imagen de la herramienta (raíz del repositorio).
+     Si no está (por ejemplo, al abrirlo desde Google), se dibuja la de respaldo. -->
 <div class="marca-agua" aria-hidden="true">
-  <svg viewBox="0 0 100 100" width="100%" height="100%"><g fill="none" stroke="#CCFF00">
-    <rect x="22" y="22" width="56" height="56" rx="13" transform="rotate(45 50 50)" stroke-width="7"/>
-    <circle cx="48.5" cy="55" r="10.5" stroke-width="6.5"/><path d="M59 41.5 V 68.5" stroke-width="6.5"/></g></svg>
+  <img src="../ambipar-a-verde.png" alt="" onerror="this.style.display='none';document.getElementById('a-respaldo').style.display='block'">
+  <div id="a-respaldo" style="display:none;width:100%;height:100%;padding:18%">
+    <svg viewBox="0 0 100 100" width="100%" height="100%"><g fill="none" stroke="#CCFF00">
+      <rect x="22" y="22" width="56" height="56" rx="13" transform="rotate(45 50 50)" stroke-width="7"/>
+      <circle cx="48.5" cy="55" r="10.5" stroke-width="6.5"/><path d="M59 41.5 V 68.5" stroke-width="6.5"/></g></svg>
+  </div>
 </div>
 <header>
   <div class="dentro">
-    <svg class="logo" viewBox="0 0 260 46" role="img" aria-label="Ambipar">
+    <img class="logo" src="../ambipar-logo.png" alt="Ambipar"
+         onerror="this.style.display='none';document.getElementById('logo-respaldo').style.display='block'">
+    <svg class="logo" id="logo-respaldo" style="display:none" viewBox="0 0 260 46" role="img" aria-label="Ambipar">
       <text x="0" y="35" font-family="'Barlow Semi Condensed','Exo 2',sans-serif" font-size="42" font-weight="600" letter-spacing="-1" fill="#031716">ambipar</text>
       <g transform="translate(220 3)" fill="none" stroke="#031716">
         <rect x="5" y="5" width="26" height="26" rx="6" transform="rotate(45 18 18)" stroke-width="3.2"/>
@@ -148,8 +165,8 @@
     </svg>
     <span class="separador"></span>
     <div class="textos">
-      <h1 id="titulo">Servicios Diarios</h1>
-      <p id="subtitulo">Registro de servicios</p>
+      <h1>Sistema Trazabilidad Ambipar</h1>
+      <p>Inteligencia Circular LATAM</p>
     </div>
   </div>
 </header>
@@ -157,7 +174,7 @@
 <main>
   <div class="portada">
     <span class="raya"></span>
-    <h2>Registro de servicios</h2>
+    <div class="titulo-portada"><h2 id="titulo">Servicios Diarios</h2><span class="etiqueta" id="subtitulo">Elige tu sucursal</span></div>
     <p>Un registro por cada retiro. Al enviarlo llega al jefe de la BO para su revisión.</p>
   </div>
   <!-- Cargando -->
@@ -244,13 +261,7 @@
 
     <div class="tarjeta" data-campo="tipo">
       <label class="titulo" for="in-tipo"></label><p class="ayuda"></p>
-      <div id="tipo-elegido" class="elegido oculto"></div>
-      <button type="button" id="btn-cambiar-tipo" class="link oculto">Cambiar tipo</button>
-      <div id="tipo-buscador">
-        <div id="tipos-recientes" class="chips"></div>
-        <input id="in-tipo" type="search" placeholder="Escribe para buscar (ej: asimilable, cartón)" autocomplete="off">
-        <div id="lista-tipos" class="lista"></div>
-      </div>
+      <select id="in-tipo"></select>
       <div class="msg-falta">Elige el tipo de residuo.</div>
     </div>
 
@@ -279,6 +290,8 @@
     <div style="margin-top:20px"><button class="btn" id="btn-otro-2">Registrar otro servicio</button></div>
   </div>
 </main>
+
+<footer><div class="dentro">Ambipar · Inteligencia Circular LATAM · Sistema de Trazabilidad</div></footer>
 
 <div class="barra oculto" id="barra"><div class="dentro"><button class="btn" id="btn-revisar">Revisar y enviar</button></div></div>
 
@@ -450,7 +463,7 @@ function elegirSucursal(s, inicial) {
   S.sucursal = s;
   if (s) guardado('sucursal', s);
   document.querySelectorAll('#op-sucursal .op').forEach(function (b) { b.classList.toggle('sel', b.textContent === s); });
-  $('subtitulo').textContent = s ? 'Sucursal ' + s : 'Registro de servicios';
+  $('subtitulo').textContent = s ? 'Sucursal ' + s : 'Elige tu sucursal';
 
   // Conductores y camiones de la sucursal (+ "Otro")
   var conductores = S.cfg.conductores.filter(function (c) { return enSucursal(c.s, s); });
@@ -551,53 +564,22 @@ function quitarCliente() {
 }
 $('btn-cambiar-cliente').onclick = function () { quitarCliente(); pintarClientes(); $('in-cliente').focus(); };
 
-/* ---------------- Tipo de residuo ---------------- */
+/* ---------------- Tipo de residuo: lista desplegable con los tipos activos ---------------- */
 function pintarTipos() {
-  var cont = $('lista-tipos'), q = $('in-tipo').value;
-  cont.innerHTML = '';
-  if (!q) return;
-  var lista = S.cfg.tipos.filter(function (t) { return coincide(t.tipo + ' ' + t.material + ' ' + t.familia, q); });
-  lista.slice(0, 30).forEach(function (t) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'item';
-    b.innerHTML = '<b>' + escapar(t.tipo) + '</b><span>' + escapar([t.material, t.familia].filter(Boolean).join(' · ')) + '</span>';
-    b.onclick = function () { elegirTipo(t); };
-    cont.appendChild(b);
-  });
-  if (!lista.length) cont.innerHTML = '<div class="vacio">No hay tipos con "' + escapar(q) + '".</div>';
+  var sel = $('in-tipo'), actual = S.tipo ? S.tipo.tipo : '';
+  sel.innerHTML = '<option value="">Elige el tipo de residuo</option>' + S.cfg.tipos.map(function (t) {
+    return '<option value="' + escapar(t.tipo) + '">' + escapar(t.tipo) + '</option>';
+  }).join('');
+  sel.value = actual;
 }
-$('in-tipo').oninput = pintarTipos;
-
-function pintarTiposRecientes() {
-  var cont = $('tipos-recientes');
-  cont.innerHTML = '';
-  (guardado('tipos_' + S.sucursal) || []).forEach(function (nombre) {
-    var t = S.cfg.tipos.filter(function (x) { return x.tipo === nombre; })[0];
-    if (!t) return;
-    var b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = t.tipo;
-    b.onclick = function () { elegirTipo(t); };
-    cont.appendChild(b);
-  });
-}
-
-function elegirTipo(t) {
-  S.tipo = t;
-  $('tipo-elegido').innerHTML = '<b>' + escapar(t.tipo) + '</b><span>' + escapar([t.material, t.familia].filter(Boolean).join(' · ')) + '</span>';
-  $('tipo-elegido').classList.remove('oculto');
-  $('btn-cambiar-tipo').classList.remove('oculto');
-  $('tipo-buscador').classList.add('oculto');
-  limpiarFalta('tipo');
-}
-function quitarTipo() {
-  S.tipo = null;
-  $('tipo-elegido').classList.add('oculto');
-  $('btn-cambiar-tipo').classList.add('oculto');
-  $('tipo-buscador').classList.remove('oculto');
-  $('in-tipo').value = '';
-  $('lista-tipos').innerHTML = '';
-}
-$('btn-cambiar-tipo').onclick = function () { quitarTipo(); $('in-tipo').focus(); };
+function pintarTiposRecientes() { pintarTipos(); }
+$('in-tipo').onchange = function () {
+  var v = this.value;
+  S.tipo = S.cfg.tipos.filter(function (t) { return t.tipo === v; })[0] || null;
+  if (S.tipo) limpiarFalta('tipo');
+};
+function elegirTipo(t) { S.tipo = t; $('in-tipo').value = t.tipo; limpiarFalta('tipo'); }
+function quitarTipo() { S.tipo = null; $('in-tipo').value = ''; }
 
 /* ---------------- Validar, revisar y enviar ---------------- */
 function valorCampo(id) {
