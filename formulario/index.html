@@ -166,7 +166,7 @@
     <span class="separador"></span>
     <div class="textos">
       <h1>Sistema Trazabilidad Ambipar</h1>
-      <p>Inteligencia Circular LATAM</p>
+      <p id="subtitulo">Servicios Diarios</p>
     </div>
   </div>
 </header>
@@ -174,7 +174,7 @@
 <main>
   <div class="portada">
     <span class="raya"></span>
-    <div class="titulo-portada"><h2 id="titulo">Servicios Diarios</h2><span class="etiqueta" id="subtitulo">Elige tu sucursal</span></div>
+    <div class="titulo-portada"><h2 id="titulo">Servicios Diarios</h2></div>
     <p>Un registro por cada retiro. Al enviarlo llega al jefe de la BO para su revisión.</p>
   </div>
   <!-- Cargando -->
@@ -463,7 +463,7 @@ function elegirSucursal(s, inicial) {
   S.sucursal = s;
   if (s) guardado('sucursal', s);
   document.querySelectorAll('#op-sucursal .op').forEach(function (b) { b.classList.toggle('sel', b.textContent === s); });
-  $('subtitulo').textContent = s ? 'Sucursal ' + s : 'Elige tu sucursal';
+  $('subtitulo').textContent = 'Servicios Diarios' + (s ? ' - ' + s : '');
 
   // Conductores y camiones de la sucursal (+ "Otro")
   var conductores = S.cfg.conductores.filter(function (c) { return enSucursal(c.s, s); });
