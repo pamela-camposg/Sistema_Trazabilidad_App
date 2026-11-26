@@ -47,7 +47,7 @@
     letter-spacing:.12em; text-transform:uppercase; color:var(--gris); white-space:nowrap }
   /* Pie igual al del sistema */
   footer{ border-top:1px solid var(--borde); background:#fff }
-  footer .dentro{ max-width:640px; margin:0 auto; padding:22px 16px calc(96px + env(safe-area-inset-bottom)); font-size:12px; color:var(--gris-2); line-height:1.5 }
+  footer .dentro{ max-width:640px; margin:0 auto; padding:22px 16px calc(96px + env(safe-area-inset-bottom)); font-size:12px; color:var(--gris-2); line-height:1.5; text-align:center }
 
   /* Tarjetas numeradas 01, 02… (como los pasos de la herramienta) */
   #p-form{ counter-reset:paso }
@@ -103,8 +103,9 @@
   .chip{ border:1px solid var(--borde); background:#fff; border-radius:6px; padding:8px 11px; font-size:13px; font-family:inherit; color:var(--texto); cursor:pointer }
 
   /* Botones: lima con texto oscuro (el par de marca) */
-  .barra{ position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.96); border-top:1px solid var(--borde); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); z-index:4 }
-  .barra .dentro{ max-width:640px; margin:0 auto }
+  .barra{ position:fixed; left:0; right:0; bottom:0; padding:0 16px calc(14px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none }
+  .barra .dentro{ max-width:420px; margin:0 auto; pointer-events:auto }
+  .barra .btn{ box-shadow:0 10px 28px rgb(3 23 22 / .22) }
   .btn{ width:100%; min-height:52px; font-size:15px; font-weight:600; border-radius:6px; border:1px solid var(--neon); font-family:inherit;
     background:var(--neon); color:var(--tinta); cursor:pointer; transition:.15s ease; letter-spacing:.01em }
   .btn:hover:not(:disabled){ background:var(--tinta); color:var(--neon); border-color:var(--tinta) }
@@ -132,9 +133,9 @@
   .resumen tr:last-child td{ border-bottom:0 }
   .resumen td:first-child{ color:var(--gris); width:38%; font-size:13px }
   .resumen td b{ font-weight:500 }
-  .modal-fondo{ position:fixed; inset:0; background:rgba(3,23,22,.5); display:flex; align-items:flex-end; justify-content:center; z-index:10 }
-  .modal{ background:#fff; width:100%; max-width:640px; max-height:88vh; overflow:auto; border-radius:12px 12px 0 0; border-top:3px solid var(--neon);
-    padding:18px 18px calc(16px + env(safe-area-inset-bottom)) }
+  .modal-fondo{ position:fixed; inset:0; background:rgba(3,23,22,.78); display:flex; align-items:center; justify-content:center; z-index:10; padding:16px }
+  .modal{ background:#fff; width:100%; max-width:520px; max-height:calc(100vh - 32px); overflow:auto; border-radius:12px; border-top:3px solid var(--neon);
+    padding:18px; box-shadow:0 20px 60px rgb(0 0 0 / .35) }
   .modal h2{ margin:0 0 10px; font-size:17px; font-weight:500; color:var(--tinta) }
   .modal .fila{ margin-top:14px }
   .cargando{ display:inline-block; width:14px; height:14px; border:1.5px solid rgba(3,23,22,.25); border-top-color:var(--tinta); border-radius:50%; animation:g .7s linear infinite; vertical-align:-2px; margin-right:8px }
@@ -175,7 +176,7 @@
   <div class="portada">
     <span class="raya"></span>
     <div class="titulo-portada"><h2 id="titulo">Servicios Diarios</h2></div>
-    <p>Un registro por cada retiro. Al enviarlo llega al jefe de la BO para su revisión.</p>
+    <p>Registro por cada retiro.</p>
   </div>
   <!-- Cargando -->
   <div id="p-cargando" class="pantalla-centro"><span class="cargando"></span> Cargando…</div>
@@ -291,7 +292,7 @@
   </div>
 </main>
 
-<footer><div class="dentro">Ambipar · Inteligencia Circular LATAM · Sistema de Trazabilidad</div></footer>
+<footer><div class="dentro">Ambipar - Inteligencia Circular LATAM - Sistema de trazabilidad</div></footer>
 
 <div class="barra oculto" id="barra"><div class="dentro"><button class="btn" id="btn-revisar">Revisar y enviar</button></div></div>
 
