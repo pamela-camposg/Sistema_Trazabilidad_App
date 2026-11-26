@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicios Diarios</title>
+<style>
+  :root{
+    --tinta:#032024; --lima:#C6F500; --lima-suave:#F4FFD1; --fondo:#F3F5F2;
+    --borde:#D9DDD8; --texto:#1E2A2B; --gris:#66706F; --error:#B3261E; --ok:#1B7F3B;
+  }
+  *{ box-sizing:border-box }
+  html,body{ margin:0; padding:0; background:var(--fondo); color:var(--texto);
+    font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:16px; -webkit-text-size-adjust:100% }
+  header{ background:var(--lima); color:var(--tinta); padding:18px 16px 14px; border-bottom:4px solid var(--tinta) }
+  header h1{ margin:0; font-size:22px; line-height:1.15 }
+  header p{ margin:4px 0 0; font-size:14px; opacity:.85 }
+  main{ max-width:560px; margin:0 auto; padding:12px 12px 120px }
+  .tarjeta{ background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px; margin:10px 0 }
+  .tarjeta.falta{ border-color:var(--error); box-shadow:0 0 0 2px rgba(179,38,30,.12) }
+  label.titulo{ display:block; font-weight:600; font-size:16px; margin-bottom:8px }
+  label.titulo .ob{ color:var(--error); margin-left:2px }
+  .ayuda{ font-size:13px; color:var(--gris); margin:-4px 0 8px }
+  .msg-falta{ display:none; color:var(--error); font-size:13px; margin-top:8px }
+  .tarjeta.falta .msg-falta{ display:block }
+  input[type=text], input[type=date], input[type=search], input:not([type]), select, textarea{
+    width:100%; font-size:17px; padding:12px; border:1px solid var(--borde); border-radius:10px;
+    background:#fff; color:var(--texto); font-family:inherit }
+  input:focus, select:focus, textarea:focus{ outline:2px solid var(--tinta); outline-offset:0 }
+  textarea{ min-height:80px; resize:vertical }
+  .fila{ display:flex; gap:8px } .fila > *{ flex:1 } .fila .angosto{ flex:0 0 96px }
+  .botones-op{ display:flex; flex-wrap:wrap; gap:8px }
+  .op{ flex:1 1 auto; min-height:48px; padding:10px 14px; font-size:16px; font-weight:600; border-radius:10px;
+    border:1px solid var(--borde); background:#fff; color:var(--tinta); cursor:pointer; text-align:left }
+  .op.sel{ background:var(--tinta); color:var(--lima); border-color:var(--tinta) }
+  .op small{ display:block; font-weight:400; font-size:13px; opacity:.8 }
+  .lista{ margin-top:8px; display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto }
+  .item{ text-align:left; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:#fff;
+    font-size:15px; cursor:pointer; color:var(--texto) }
+  .item b{ display:block; color:var(--tinta) } .item span{ font-size:13px; color:var(--gris) }
+  .item.reciente{ border-left:4px solid var(--lima) }
+  .vacio{ font-size:14px; color:var(--gris); padding:6px 2px }
+  .elegido{ background:var(--lima-suave); border:1px solid #C9E56B; border-radius:10px; padding:10px 12px }
+  .elegido b{ display:block; font-size:16px; color:var(--tinta) } .elegido span{ display:block; font-size:13px; color:var(--gris) }
+  .link{ background:none; border:none; color:var(--tinta); text-decoration:underline; font-size:15px; padding:8px 0; cursor:pointer }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px }
+  .chip{ border:1px solid var(--borde); background:#fff; border-radius:999px; padding:8px 12px; font-size:14px; cursor:pointer }
+  .unidad-fija{ flex:0 0 auto !important; align-self:center; font-weight:600; color:var(--suave); padding:0 4px }
+  .barra{ position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--borde); padding:10px 12px calc(10px + env(safe-area-inset-bottom)) }
+  .barra .dentro{ max-width:560px; margin:0 auto }
+  .btn{ width:100%; min-height:54px; font-size:18px; font-weight:700; border-radius:12px; border:none;
+    background:var(--tinta); color:var(--lima); cursor:pointer }
+  .btn.sec{ background:#fff; color:var(--tinta); border:1px solid var(--tinta) }
+  .btn:disabled{ opacity:.5 }
+  .aviso{ border-radius:10px; padding:10px 12px; font-size:14px; margin:10px 0 }
+  .aviso.error{ background:#FDECEA; color:var(--error) }
+  .aviso.info{ background:#FFF8E1; color:#7A5A00 }
+  .aviso.ok{ background:#E8F5E9; color:var(--ok) }
+  .oculto{ display:none !important }
+  .pantalla-centro{ text-align:center; padding:40px 16px }
+  .pantalla-centro h2{ margin:10px 0 }
+  .check{ font-size:56px }
+  .resumen{ width:100%; border-collapse:collapse; font-size:15px }
+  .resumen td{ padding:7px 4px; border-bottom:1px solid #EEE; vertical-align:top }
+  .resumen td:first-child{ color:var(--gris); width:40% }
+  .modal-fondo{ position:fixed; inset:0; background:rgba(3,32,36,.55); display:flex; align-items:flex-end; justify-content:center; z-index:10 }
+  .modal{ background:#fff; width:100%; max-width:560px; max-height:88vh; overflow:auto; border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)) }
+  .modal h2{ margin:0 0 8px; font-size:19px }
+  .modal .fila{ margin-top:12px }
+  .cargando{ display:inline-block; width:18px; height:18px; border:3px solid rgba(198,245,0,.35); border-top-color:var(--lima); border-radius:50%; animation:g .8s linear infinite; vertical-align:-3px; margin-right:8px }
+  @keyframes g{ to{ transform:rotate(360deg) } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">Servicios Diarios</h1>
+  <p id="subtitulo">Registro de servicios</p>
+</header>
+
+<main>
+  <!-- Cargando -->
+  <div id="p-cargando" class="pantalla-centro"><span class="cargando"></span> Cargando…</div>
+
+  <!-- Clave -->
+  <div id="p-clave" class="oculto">
+    <div class="tarjeta">
+      <label class="titulo" for="in-clave">Clave de acceso</label>
+      <p class="ayuda">Te la da el jefe de la base. Se pide una sola vez en este celular.</p>
+      <input id="in-clave" type="text" autocomplete="off" autocapitalize="off">
+      <div id="clave-error" class="aviso error oculto"></div>
+      <div style="margin-top:12px"><button class="btn" id="btn-clave">Entrar</button></div>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <form id="p-form" class="oculto" novalidate onsubmit="return false">
+    <div id="aviso-pendientes" class="aviso info oculto"></div>
+
+    <div class="tarjeta" data-campo="fecha">
+      <label class="titulo" for="in-fecha"></label><p class="ayuda"></p>
+      <input id="in-fecha" type="date">
+      <div class="msg-falta">Indica la fecha.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="sucursal">
+      <label class="titulo"></label><p class="ayuda"></p>
+      <div class="botones-op" id="op-sucursal"></div>
+      <div class="msg-falta">Elige la sucursal.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="cliente">
+      <label class="titulo" for="in-cliente"></label><p class="ayuda"></p>
+      <div id="cliente-elegido" class="elegido oculto"></div>
+      <button type="button" id="btn-cambiar-cliente" class="link oculto">Cambiar cliente</button>
+      <div id="cliente-buscador">
+        <input id="in-cliente" type="search" placeholder="Escribe para filtrar" autocomplete="off">
+        <div id="lista-clientes" class="lista"></div>
+      </div>
+      <div class="msg-falta">Elige el cliente.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="camion">
+      <label class="titulo" for="in-camion"></label><p class="ayuda"></p>
+      <select id="in-camion"></select>
+      <input id="in-camion-otro" type="text" class="oculto" placeholder="Escribe la patente" style="margin-top:8px" autocapitalize="characters">
+      <div class="msg-falta">Elige el camión.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="conductor">
+      <label class="titulo" for="in-conductor"></label><p class="ayuda"></p>
+      <select id="in-conductor"></select>
+      <input id="in-conductor-otro" type="text" class="oculto" placeholder="Escribe tu nombre" style="margin-top:8px" autocapitalize="characters">
+      <div class="msg-falta">Elige el conductor.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="guia">
+      <label class="titulo" for="in-guia"></label><p class="ayuda"></p>
+      <input id="in-guia" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+      <div class="msg-falta">Escribe el N° de guía, solo con números.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="ticket">
+      <label class="titulo" for="in-ticket"></label><p class="ayuda"></p>
+      <input id="in-ticket" type="text" inputmode="numeric" autocomplete="off">
+      <div class="msg-falta">Completa este dato.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="peso">
+      <label class="titulo" for="in-peso"></label><p class="ayuda"></p>
+      <div class="fila">
+        <input id="in-peso" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej: 1370">
+        <span class="unidad-fija">Kg</span>
+      </div>
+      <div class="msg-falta">Escribe el peso neto (un número mayor que 0).</div>
+    </div>
+
+    <div class="tarjeta" data-campo="destino">
+      <label class="titulo"></label><p class="ayuda"></p>
+      <div class="botones-op" id="op-destino"></div>
+      <div class="msg-falta">Elige el destino.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="tipo">
+      <label class="titulo" for="in-tipo"></label><p class="ayuda"></p>
+      <div id="tipo-elegido" class="elegido oculto"></div>
+      <button type="button" id="btn-cambiar-tipo" class="link oculto">Cambiar tipo</button>
+      <div id="tipo-buscador">
+        <div id="tipos-recientes" class="chips"></div>
+        <input id="in-tipo" type="search" placeholder="Escribe para buscar (ej: asimilable, cartón)" autocomplete="off">
+        <div id="lista-tipos" class="lista"></div>
+      </div>
+      <div class="msg-falta">Elige el tipo de residuo.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="observaciones">
+      <label class="titulo" for="in-observaciones"></label><p class="ayuda"></p>
+      <textarea id="in-observaciones" maxlength="200"></textarea>
+      <div class="msg-falta">Completa este dato.</div>
+    </div>
+
+    <div id="error-form" class="aviso error oculto"></div>
+  </form>
+
+  <!-- Enviado -->
+  <div id="p-ok" class="oculto pantalla-centro">
+    <div class="check">✅</div>
+    <h2>Registro enviado</h2>
+    <p id="ok-detalle"></p>
+    <div style="margin-top:20px"><button class="btn" id="btn-otro">Registrar otro servicio</button></div>
+  </div>
+
+  <!-- Guardado sin señal -->
+  <div id="p-guardado" class="oculto pantalla-centro">
+    <div class="check">📶</div>
+    <h2>Guardado en el celular</h2>
+    <p>No hay conexión. El registro quedó guardado en este celular y se enviará solo cuando vuelva la señal (o al abrir el formulario de nuevo).</p>
+    <div style="margin-top:20px"><button class="btn" id="btn-otro-2">Registrar otro servicio</button></div>
+  </div>
+</main>
+
+<div class="barra oculto" id="barra"><div class="dentro"><button class="btn" id="btn-revisar">Revisar y enviar</button></div></div>
+
+<div id="modal" class="modal-fondo oculto">
+  <div class="modal">
+    <h2>Revisa antes de enviar</h2>
+    <table class="resumen" id="tabla-resumen"></table>
+    <div id="aviso-peso" class="aviso info oculto"></div>
+    <div class="fila">
+      <button class="btn sec" id="btn-corregir">Corregir</button>
+      <button class="btn" id="btn-enviar">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   Servicios Diarios — pantalla del conductor
+   Habla con Codigo.gs a través de google.script.run. Lo que el conductor
+   eligió la última vez (sucursal, conductor, camión) queda en el celular.
+   Si no hay señal, el registro se guarda en el celular y se reintenta.
+   ========================================================================= */
+var S = { cfg: null, clave: '', cliente: null, tipo: null, destino: '', sucursal: '', enviando: false };
+var $ = function (id) { return document.getElementById(id); };
+
+function guardado(k, v) {
+  try {
+    if (v === undefined) { var x = localStorage.getItem('sd_' + k); return x === null ? null : JSON.parse(x); }
+    if (v === null) localStorage.removeItem('sd_' + k); else localStorage.setItem('sd_' + k, JSON.stringify(v));
+  } catch (e) { return null; }
+  return null;
+}
+
+/* Link del Apps Script (el que termina en /exec). Se usa cuando este formulario está
+   publicado en GitHub Pages. Dentro de Google (link /exec) no hace falta: usa google.script.run. */
+var URL_API = 'https://script.google.com/macros/s/AKfycbxhNclYfQo6GY7r2cxsqexh208JDGBHsC_D0ktjt255P6gN9mKmHSaHpINIiVdrYbQhzw/exec';
+
+function llamar(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      r[fn].apply(r, args);
+    });
+  }
+  if (!/^https?:|^\//.test(URL_API)) {
+    return Promise.reject(new Error('Falta configurar URL_API en el formulario (el link /exec del Apps Script).'));
+  }
+  // Texto plano: así el navegador no pide permiso previo (CORS) a Google
+  return fetch(URL_API, { method: 'POST', body: JSON.stringify({ accion: fn, args: args }) })
+    .catch(function () { throw new Error('Sin conexión a internet. Revisa la señal.'); })
+    .then(function (r) {
+      if (!r.ok) throw new Error('Sin conexión con la planilla (HTTP ' + r.status + ')');
+      return r.json();
+    })
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'Error en la planilla');
+      return res.resultado;
+    });
+}
+
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+    .replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function coincide(texto, consulta) {
+  var t = norm(texto), p = norm(consulta).split(' ').filter(Boolean);
+  return p.every(function (x) { return t.indexOf(x) >= 0; });
+}
+
+function enSucursal(valor, suc) {
+  var t = norm(valor);
+  if (!t || t === 'TODAS') return true;
+  return String(valor).split(/[,;]/).some(function (s) { return norm(s) === norm(suc); });
+}
+
+function mensajeError(e) {
+  var m = (e && e.message) ? e.message : String(e || '');
+  return m.replace(/^Error:\s*/, '').replace(/^VALIDACION:\s*/, '');
+}
+function esValidacion(e) { return /VALIDACION:/.test((e && e.message) || String(e || '')); }
+
+function hoy() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+function nuevoId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+function mostrar(id) {
+  ['p-cargando', 'p-clave', 'p-form', 'p-ok', 'p-guardado'].forEach(function (p) {
+    $(p).classList.toggle('oculto', p !== id);
+  });
+  $('barra').classList.toggle('oculto', id !== 'p-form');
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- Arranque ---------------- */
+function arrancar() {
+  S.clave = guardado('clave') || '';
+  mostrar('p-cargando');
+  llamar('iniciar', S.clave).then(function (cfg) {
+    if (cfg.pideClave && (cfg.error || !S.clave)) {
+      $('clave-error').textContent = cfg.error || '';
+      $('clave-error').classList.toggle('oculto', !cfg.error);
+      mostrar('p-clave');
+      return;
+    }
+    S.cfg = cfg;
+    armarFormulario();
+    mostrar('p-form');
+    enviarPendientes();
+  }).catch(function (e) {
+    $('p-cargando').innerHTML = '<div class="aviso error">No se pudo abrir el formulario: ' +
+      escapar(mensajeError(e)) + '</div><button class="btn" onclick="arrancar()">Reintentar</button>';
+  });
+}
+
+$('btn-clave').onclick = function () {
+  S.clave = $('in-clave').value.trim();
+  guardado('clave', S.clave);
+  arrancar();
+};
+
+/* ---------------- Armar el formulario (preguntas fijas) ---------------- */
+function campo(id) {
+  return (S.cfg.campos || []).filter(function (c) { return c.id === id; })[0] || { mostrar: false };
+}
+
+function armarFormulario() {
+  var cfg = S.cfg;
+  $('titulo').textContent = cfg.nombre;
+  document.title = cfg.nombre;
+
+  document.querySelectorAll('[data-campo]').forEach(function (t) {
+    var c = campo(t.getAttribute('data-campo'));
+    t.classList.toggle('oculto', !c.mostrar);
+    var l = t.querySelector('label.titulo');
+    l.innerHTML = escapar(c.etiqueta || '') + (c.obligatorio ? '<span class="ob">*</span>' : '');
+    var a = t.querySelector('.ayuda');
+    a.textContent = c.ayuda || '';
+    a.classList.toggle('oculto', !c.ayuda);
+  });
+
+  // Sucursal (botones)
+  var cont = $('op-sucursal');
+  cont.innerHTML = '';
+  cfg.sucursales.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'op'; b.textContent = s;
+    b.onclick = function () { elegirSucursal(s); };
+    cont.appendChild(b);
+  });
+  var previa = guardado('sucursal');
+  var suc = cfg.sucursales.indexOf(previa) >= 0 ? previa : (cfg.sucursales.length === 1 ? cfg.sucursales[0] : '');
+
+  $('in-fecha').value = hoy();
+  $('in-fecha').max = hoy();
+
+
+  elegirSucursal(suc, true);
+}
+
+function elegirSucursal(s, inicial) {
+  S.sucursal = s;
+  if (s) guardado('sucursal', s);
+  document.querySelectorAll('#op-sucursal .op').forEach(function (b) { b.classList.toggle('sel', b.textContent === s); });
+  $('subtitulo').textContent = s ? 'Sucursal ' + s : 'Registro de servicios';
+
+  // Conductores y camiones de la sucursal (+ "Otro")
+  var conductores = S.cfg.conductores.filter(function (c) { return enSucursal(c.s, s); });
+  $('in-conductor').innerHTML = '<option value="">— Elige —</option>' + conductores.map(function (c) {
+    return '<option>' + escapar(c.nombre) + '</option>';
+  }).join('') + '<option value="__otro">Otro (no está en la lista)</option>';
+  var camiones = S.cfg.camiones.filter(function (c) { return enSucursal(c.s, s); });
+  $('in-camion').innerHTML = '<option value="">— Elige —</option>' + camiones.map(function (c) {
+    var extra = [c.tipo, c.codigo].filter(Boolean).join(' · ');
+    return '<option value="' + escapar(c.patente) + '">' + escapar(c.patente) + (extra ? ' — ' + escapar(extra) : '') + '</option>';
+  }).join('') + '<option value="__otro">Otro (no está en la lista)</option>';
+
+  var pc = guardado('conductor_' + s), pk = guardado('camion_' + s);
+  if (pc && conductores.some(function (c) { return c.nombre === pc; })) $('in-conductor').value = pc;
+  if (pk && camiones.some(function (c) { return c.patente === pk; })) $('in-camion').value = pk;
+  cambioOtro('conductor'); cambioOtro('camion');
+
+  // Destinos
+  var dest = $('op-destino');
+  dest.innerHTML = '';
+  S.cfg.destinos.filter(function (d) { return enSucursal(d.s, s); }).forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'op';
+    b.innerHTML = escapar(d.destino) + (d.comuna ? '<small>' + escapar(d.comuna) + '</small>' : '');
+    b.onclick = function () { S.destino = d.destino; marcarDestino(); limpiarFalta('destino'); };
+    b.setAttribute('data-destino', d.destino);
+    dest.appendChild(b);
+  });
+  if (!S.cfg.destinos.some(function (d) { return d.destino === S.destino && enSucursal(d.s, s); })) S.destino = '';
+  marcarDestino();
+
+  if (!inicial) { quitarCliente(); limpiarFalta('sucursal'); }
+  pintarClientes();
+  pintarTiposRecientes();
+}
+
+function marcarDestino() {
+  document.querySelectorAll('#op-destino .op').forEach(function (b) {
+    b.classList.toggle('sel', b.getAttribute('data-destino') === S.destino);
+  });
+}
+
+function cambioOtro(cual) {
+  var otro = $('in-' + cual).value === '__otro';
+  $('in-' + cual + '-otro').classList.toggle('oculto', !otro);
+  if (!otro && S.sucursal && $('in-' + cual).value) guardado(cual + '_' + S.sucursal, $('in-' + cual).value);
+}
+$('in-conductor').onchange = function () { cambioOtro('conductor'); limpiarFalta('conductor'); };
+$('in-camion').onchange = function () { cambioOtro('camion'); limpiarFalta('camion'); };
+
+/* ---------------- Cliente ---------------- */
+function clientesSucursal() {
+  return (S.cfg.clientes || []).filter(function (c) { return enSucursal(c.s, S.sucursal); });
+}
+
+function itemCliente(c, reciente) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'item' + (reciente ? ' reciente' : '');
+  b.innerHTML = '<b>' + escapar(c.nombre) + '</b>' + (reciente ? '<span>Usado hace poco</span>' : '');
+  b.onclick = function () { elegirCliente(c); };
+  return b;
+}
+
+function pintarClientes() {
+  var cont = $('lista-clientes'), q = $('in-cliente').value;
+  cont.innerHTML = '';
+  if (!S.sucursal) { cont.innerHTML = '<div class="vacio">Primero elige la sucursal.</div>'; return; }
+  var todos = clientesSucursal(), porClave = {};
+  todos.forEach(function (c) { porClave[c.k] = c; });
+  // Los recientes primero (solo si siguen en la lista del jefe)
+  var vistos = {};
+  (guardado('clientes_' + S.sucursal) || []).forEach(function (r) {
+    var c = r && porClave[r.k];
+    if (c && !vistos[c.k] && (!q || coincide(c.nombre, q))) { vistos[c.k] = 1; cont.appendChild(itemCliente(c, true)); }
+  });
+  todos.filter(function (c) { return !vistos[c.k] && (!q || coincide(c.nombre, q)); })
+    .forEach(function (c) { cont.appendChild(itemCliente(c, false)); });
+  if (!cont.children.length) {
+    cont.innerHTML = '<div class="vacio">' + (q ? 'No hay clientes de ' + escapar(S.sucursal) + ' con "' + escapar(q) + '". Si falta un cliente, avísale al jefe de la BO.' : 'No hay clientes cargados para esta sucursal.') + '</div>';
+  }
+}
+$('in-cliente').oninput = pintarClientes;
+
+function elegirCliente(c) {
+  S.cliente = c;
+  $('cliente-elegido').innerHTML = '<b>' + escapar(c.nombre) + '</b>';
+  $('cliente-elegido').classList.remove('oculto');
+  $('btn-cambiar-cliente').classList.remove('oculto');
+  $('cliente-buscador').classList.add('oculto');
+  limpiarFalta('cliente');
+}
+function quitarCliente() {
+  S.cliente = null;
+  $('cliente-elegido').classList.add('oculto');
+  $('btn-cambiar-cliente').classList.add('oculto');
+  $('cliente-buscador').classList.remove('oculto');
+  $('in-cliente').value = '';
+}
+$('btn-cambiar-cliente').onclick = function () { quitarCliente(); pintarClientes(); $('in-cliente').focus(); };
+
+/* ---------------- Tipo de residuo ---------------- */
+function pintarTipos() {
+  var cont = $('lista-tipos'), q = $('in-tipo').value;
+  cont.innerHTML = '';
+  if (!q) return;
+  var lista = S.cfg.tipos.filter(function (t) { return coincide(t.tipo + ' ' + t.material + ' ' + t.familia, q); });
+  lista.slice(0, 30).forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'item';
+    b.innerHTML = '<b>' + escapar(t.tipo) + '</b><span>' + escapar([t.material, t.familia].filter(Boolean).join(' · ')) + '</span>';
+    b.onclick = function () { elegirTipo(t); };
+    cont.appendChild(b);
+  });
+  if (!lista.length) cont.innerHTML = '<div class="vacio">No hay tipos con "' + escapar(q) + '".</div>';
+}
+$('in-tipo').oninput = pintarTipos;
+
+function pintarTiposRecientes() {
+  var cont = $('tipos-recientes');
+  cont.innerHTML = '';
+  (guardado('tipos_' + S.sucursal) || []).forEach(function (nombre) {
+    var t = S.cfg.tipos.filter(function (x) { return x.tipo === nombre; })[0];
+    if (!t) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = t.tipo;
+    b.onclick = function () { elegirTipo(t); };
+    cont.appendChild(b);
+  });
+}
+
+function elegirTipo(t) {
+  S.tipo = t;
+  $('tipo-elegido').innerHTML = '<b>' + escapar(t.tipo) + '</b><span>' + escapar([t.material, t.familia].filter(Boolean).join(' · ')) + '</span>';
+  $('tipo-elegido').classList.remove('oculto');
+  $('btn-cambiar-tipo').classList.remove('oculto');
+  $('tipo-buscador').classList.add('oculto');
+  limpiarFalta('tipo');
+}
+function quitarTipo() {
+  S.tipo = null;
+  $('tipo-elegido').classList.add('oculto');
+  $('btn-cambiar-tipo').classList.add('oculto');
+  $('tipo-buscador').classList.remove('oculto');
+  $('in-tipo').value = '';
+  $('lista-tipos').innerHTML = '';
+}
+$('btn-cambiar-tipo').onclick = function () { quitarTipo(); $('in-tipo').focus(); };
+
+/* ---------------- Validar, revisar y enviar ---------------- */
+function valorCampo(id) {
+  switch (id) {
+    case 'sucursal': return S.sucursal;
+    case 'fecha': return $('in-fecha').value;
+    case 'conductor': return $('in-conductor').value === '__otro' ? $('in-conductor-otro').value.trim() : $('in-conductor').value;
+    case 'camion': return $('in-camion').value === '__otro' ? $('in-camion-otro').value.trim() : $('in-camion').value;
+    case 'cliente': return S.cliente ? S.cliente.k : '';
+    case 'tipo': return S.tipo ? S.tipo.tipo : '';
+    case 'destino': return S.destino;
+    default: var el = $('in-' + id); return el ? el.value.trim() : '';
+  }
+}
+
+function leerPeso(v) {
+  var t = String(v || '').replace(/\s/g, '');
+  if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return Number(t);
+}
+
+function limpiarFalta(id) {
+  var t = document.querySelector('[data-campo="' + id + '"]');
+  if (t) t.classList.remove('falta');
+}
+
+function validar() {
+  var primero = null;
+  S.cfg.campos.forEach(function (c) {
+    var t = document.querySelector('[data-campo="' + c.id + '"]');
+    if (!t) return;
+    var v = valorCampo(c.id);
+    var mal = c.mostrar && c.obligatorio && !v;
+    if (c.id === 'peso' && v && !(leerPeso(v) > 0)) mal = true;
+    if (c.id === 'fecha' && v && v > hoy()) mal = true;
+    if (c.id === 'guia' && v && !/^\d+$/.test(v)) mal = true;
+    t.classList.toggle('falta', !!mal);
+    if (mal && !primero) primero = t;
+  });
+  if (primero) primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return !primero;
+}
+
+function datosFormulario() {
+  var d = { idEnvio: nuevoId() };
+  S.cfg.campos.forEach(function (c) { if (c.mostrar) d[c.id] = valorCampo(c.id); });
+  d.sucursal = S.sucursal;
+  return d;
+}
+
+var envioActual = null;
+
+$('btn-revisar').onclick = function () {
+  $('error-form').classList.add('oculto');
+  if (!validar()) return;
+  envioActual = datosFormulario();
+  var filas = [
+    ['Fecha', $('in-fecha').value.split('-').reverse().join('-')], ['Sucursal', S.sucursal],
+    ['Cliente', S.cliente ? S.cliente.nombre : ''],
+    ['Camión', envioActual.camion], ['Conductor', envioActual.conductor],
+    ['N° Guía', envioActual.guia], ['Ticket', envioActual.ticket],
+    ['Peso neto', envioActual.peso ? envioActual.peso + ' Kg' : ''],
+    ['Destino', S.destino], ['Tipo', S.tipo ? S.tipo.tipo : ''], ['Observaciones', envioActual.observaciones],
+  ];
+  $('tabla-resumen').innerHTML = filas.filter(function (f) { return f[1]; }).map(function (f) {
+    return '<tr><td>' + escapar(f[0]) + '</td><td><b>' + escapar(f[1]) + '</b></td></tr>';
+  }).join('');
+  var max = S.cfg.pesoMaximo, p = leerPeso(envioActual.peso);
+  $('aviso-peso').classList.toggle('oculto', !(max && p > max));
+  $('aviso-peso').textContent = 'Ojo: el peso (' + envioActual.peso + ') es mayor de lo normal. Revisa que esté bien antes de enviar.';
+  $('modal').classList.remove('oculto');
+};
+$('btn-corregir').onclick = function () { $('modal').classList.add('oculto'); };
+
+$('btn-enviar').onclick = function () {
+  if (S.enviando || !envioActual) return;
+  S.enviando = true;
+  var btn = $('btn-enviar');
+  btn.disabled = true; btn.innerHTML = '<span class="cargando"></span>Enviando…';
+  var d = envioActual;
+  agregarPendiente(d);   // primero queda en el celular; si llega, se borra
+  llamar('guardarRegistro', d, S.clave).then(function (r) {
+    quitarPendiente(d.idEnvio);
+    recordarElecciones();
+    $('modal').classList.add('oculto');
+    $('ok-detalle').textContent = 'N° ' + r.id + ' · ' + (S.cliente ? S.cliente.nombre : '') +
+      ' · ' + d.peso + ' Kg';
+    mostrar('p-ok');
+  }).catch(function (e) {
+    $('modal').classList.add('oculto');
+    if (esValidacion(e)) {
+      // El servidor rechazó el dato: no sirve reintentarlo, hay que corregir
+      quitarPendiente(d.idEnvio);
+      $('error-form').textContent = mensajeError(e);
+      $('error-form').classList.remove('oculto');
+      $('error-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      recordarElecciones();
+      mostrar('p-guardado');
+    }
+  }).then(function () {
+    S.enviando = false; btn.disabled = false; btn.textContent = 'Enviar';
+  });
+};
+
+function recordarElecciones() {
+  if (S.cliente) {
+    var lista = (guardado('clientes_' + S.sucursal) || []).filter(function (c) { return c.k !== S.cliente.k; });
+    lista.unshift(S.cliente);
+    guardado('clientes_' + S.sucursal, lista.slice(0, 5));
+  }
+  if (S.tipo) {
+    var tipos = (guardado('tipos_' + S.sucursal) || []).filter(function (t) { return t !== S.tipo.tipo; });
+    tipos.unshift(S.tipo.tipo);
+    guardado('tipos_' + S.sucursal, tipos.slice(0, 6));
+  }
+}
+
+function nuevoRegistro() {
+  // Se mantienen sucursal, fecha, conductor, camión y destino: suelen repetirse
+  quitarCliente(); quitarTipo();
+  ['in-guia', 'in-ticket', 'in-peso', 'in-observaciones'].forEach(function (id) { $(id).value = ''; });
+  document.querySelectorAll('.tarjeta.falta').forEach(function (t) { t.classList.remove('falta'); });
+  $('error-form').classList.add('oculto');
+  pintarClientes(); pintarTiposRecientes();
+  mostrar('p-form');
+  pintarPendientes();
+}
+$('btn-otro').onclick = nuevoRegistro;
+$('btn-otro-2').onclick = nuevoRegistro;
+
+/* ---------------- Registros guardados sin señal ---------------- */
+function pendientes() { return guardado('pendientes') || []; }
+function agregarPendiente(d) {
+  var l = pendientes().filter(function (x) { return x.idEnvio !== d.idEnvio; });
+  l.push(d);
+  guardado('pendientes', l);
+  pintarPendientes();
+}
+function quitarPendiente(id) {
+  guardado('pendientes', pendientes().filter(function (x) { return x.idEnvio !== id; }));
+  pintarPendientes();
+}
+function pintarPendientes() {
+  var n = pendientes().length;
+  var a = $('aviso-pendientes');
+  a.classList.toggle('oculto', !n);
+  a.innerHTML = n ? (n + ' registro(s) guardados en el celular esperando señal. ' +
+    '<button type="button" class="link" onclick="enviarPendientes()">Enviar ahora</button>') : '';
+}
+var enviandoPendientes = false;
+function enviarPendientes() {
+  pintarPendientes();
+  if (enviandoPendientes || !pendientes().length) return;
+  enviandoPendientes = true;
+  var cola = pendientes().slice();
+  (function siguiente() {
+    var d = cola.shift();
+    if (!d) { enviandoPendientes = false; pintarPendientes(); return; }
+    llamar('guardarRegistro', d, S.clave).then(function () {
+      quitarPendiente(d.idEnvio); siguiente();
+    }).catch(function (e) {
+      if (esValidacion(e)) {
+        // No va a entrar nunca: se avisa y se saca de la cola
+        quitarPendiente(d.idEnvio);
+        alert('Un registro guardado sin señal no se pudo enviar: ' + mensajeError(e) + '\nVuelve a ingresarlo.');
+        siguiente();
+      } else {
+        enviandoPendientes = false; pintarPendientes();   // sigue sin señal
+      }
+    });
+  })();
+}
+window.addEventListener('online', enviarPendientes);
+
+function escapar(s) {
+  return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+arrancar();
+</script>
+</body>
+</html>
