@@ -5,80 +5,161 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servicios Diarios</title>
+<meta name="theme-color" content="#CCFF00">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
+  /* Mismo lenguaje visual que la herramienta Sistema Trazabilidad Ambipar (GitHub Pages) */
   :root{
-    --tinta:#032024; --lima:#C6F500; --lima-suave:#F4FFD1; --fondo:#F3F5F2;
-    --borde:#D9DDD8; --texto:#1E2A2B; --gris:#66706F; --error:#B3261E; --ok:#1B7F3B;
+    --tinta:#031716; --neon:#CCFF00; --neon-suave:#FBFFE8; --fondo:#f4f4f5; --gris-claro:#F9F9FB;
+    --borde:#e4e4e7; --texto:#3f3f46; --gris:#71717a; --gris-2:#a1a1aa; --error:#B3261E; --ok:#1B7F3B;
   }
   *{ box-sizing:border-box }
-  html,body{ margin:0; padding:0; background:var(--fondo); color:var(--texto);
-    font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-size:16px; -webkit-text-size-adjust:100% }
-  header{ background:var(--lima); color:var(--tinta); padding:18px 16px 14px; border-bottom:4px solid var(--tinta) }
-  header h1{ margin:0; font-size:22px; line-height:1.15 }
-  header p{ margin:4px 0 0; font-size:14px; opacity:.85 }
-  main{ max-width:560px; margin:0 auto; padding:12px 12px 120px }
-  .tarjeta{ background:#fff; border:1px solid var(--borde); border-radius:12px; padding:14px; margin:10px 0 }
-  .tarjeta.falta{ border-color:var(--error); box-shadow:0 0 0 2px rgba(179,38,30,.12) }
-  label.titulo{ display:block; font-weight:600; font-size:16px; margin-bottom:8px }
-  label.titulo .ob{ color:var(--error); margin-left:2px }
-  .ayuda{ font-size:13px; color:var(--gris); margin:-4px 0 8px }
+  html,body{ margin:0; padding:0; background:var(--fondo); color:var(--texto); overflow-x:clip;
+    font-family:"Neo Sans","Neo Sans W01","Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px; -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased }
+  ::selection{ background:var(--neon); color:var(--tinta) }
+
+  /* Marca de agua: la "a" de Ambipar, como en la herramienta */
+  .marca-agua{ position:fixed; left:-260px; top:40px; width:620px; height:620px; opacity:.13; pointer-events:none; z-index:-1 }
+
+  /* Barra superior lima */
+  header{ position:sticky; top:0; z-index:5; background:var(--neon); color:var(--tinta) }
+  header .dentro{ max-width:640px; margin:0 auto; height:64px; padding:0 16px; display:flex; align-items:center; gap:14px }
+  header .logo{ height:26px; width:auto; flex:0 0 auto }
+  header .separador{ width:1px; height:30px; background:rgba(3,23,22,.25); flex:0 0 auto }
+  header .textos{ min-width:0; line-height:1.2 }
+  header h1{ margin:0; font-size:16px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  header p{ margin:2px 0 0; font-size:12.5px; color:rgba(3,23,22,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+  main{ max-width:640px; margin:0 auto; padding:26px 16px 120px }
+  .portada{ margin:0 2px 18px }
+  .portada .raya{ display:block; width:40px; height:3px; background:var(--neon); margin-bottom:14px }
+  .portada h2{ margin:0; font-size:26px; font-weight:500; color:var(--tinta); letter-spacing:-.01em; line-height:1.15 }
+  .portada p{ margin:8px 0 0; font-size:14px; color:var(--gris); line-height:1.55 }
+
+  /* Tarjetas numeradas 01, 02… (como los pasos de la herramienta) */
+  #p-form{ counter-reset:paso }
+  .tarjeta{ background:#fff; border:1px solid var(--borde); border-left:3px solid var(--borde); border-radius:8px;
+    padding:18px 18px 18px 17px; margin:0 0 12px; transition:border-color .25s ease, box-shadow .25s ease }
+  .tarjeta:focus-within{ border-left-color:var(--neon); box-shadow:0 8px 30px rgb(0 0 0 / .04) }
+  .tarjeta[data-campo]{ counter-increment:paso }
+  .tarjeta.falta{ border-color:var(--error); border-left-color:var(--error); box-shadow:0 0 0 3px rgba(179,38,30,.08) }
+  label.titulo{ display:flex; align-items:baseline; gap:10px; font-weight:500; font-size:15px; color:var(--tinta); margin-bottom:10px; letter-spacing:-.01em }
+  .tarjeta[data-campo] label.titulo::before{ content:counter(paso, decimal-leading-zero); flex:0 0 auto;
+    display:inline-flex; align-items:center; justify-content:center; height:20px; min-width:26px; padding:0 4px; border-radius:3px;
+    background:#f4f4f5; color:var(--gris); font-size:10.5px; font-weight:600; transition:background .25s, color .25s }
+  .tarjeta[data-campo]:focus-within label.titulo::before{ background:var(--neon); color:var(--tinta) }
+  label.titulo .ob{ color:var(--error); margin-left:-6px }
+  .ayuda{ font-size:13px; color:var(--gris); margin:-4px 0 10px; line-height:1.5 }
   .msg-falta{ display:none; color:var(--error); font-size:13px; margin-top:8px }
   .tarjeta.falta .msg-falta{ display:block }
+
   input[type=text], input[type=date], input[type=search], input:not([type]), select, textarea{
-    width:100%; font-size:17px; padding:12px; border:1px solid var(--borde); border-radius:10px;
-    background:#fff; color:var(--texto); font-family:inherit }
-  input:focus, select:focus, textarea:focus{ outline:2px solid var(--tinta); outline-offset:0 }
-  textarea{ min-height:80px; resize:vertical }
-  .fila{ display:flex; gap:8px } .fila > *{ flex:1 } .fila .angosto{ flex:0 0 96px }
-  .botones-op{ display:flex; flex-wrap:wrap; gap:8px }
-  .op{ flex:1 1 auto; min-height:48px; padding:10px 14px; font-size:16px; font-weight:600; border-radius:10px;
-    border:1px solid var(--borde); background:#fff; color:var(--tinta); cursor:pointer; text-align:left }
-  .op.sel{ background:var(--tinta); color:var(--lima); border-color:var(--tinta) }
-  .op small{ display:block; font-weight:400; font-size:13px; opacity:.8 }
-  .lista{ margin-top:8px; display:flex; flex-direction:column; gap:6px; max-height:320px; overflow:auto }
-  .item{ text-align:left; padding:10px 12px; border:1px solid var(--borde); border-radius:10px; background:#fff;
-    font-size:15px; cursor:pointer; color:var(--texto) }
-  .item b{ display:block; color:var(--tinta) } .item span{ font-size:13px; color:var(--gris) }
-  .item.reciente{ border-left:4px solid var(--lima) }
-  .vacio{ font-size:14px; color:var(--gris); padding:6px 2px }
-  .elegido{ background:var(--lima-suave); border:1px solid #C9E56B; border-radius:10px; padding:10px 12px }
-  .elegido b{ display:block; font-size:16px; color:var(--tinta) } .elegido span{ display:block; font-size:13px; color:var(--gris) }
-  .link{ background:none; border:none; color:var(--tinta); text-decoration:underline; font-size:15px; padding:8px 0; cursor:pointer }
+    width:100%; font-size:16px; padding:12px 13px; border:1px solid var(--borde); border-radius:6px;
+    background:#fff; color:var(--tinta); font-family:inherit; -webkit-appearance:none; appearance:none }
+  select{ background-image:linear-gradient(45deg,transparent 50%,var(--gris) 50%),linear-gradient(135deg,var(--gris) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size:5px 5px; background-repeat:no-repeat; padding-right:34px }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--tinta); box-shadow:0 0 0 3px rgba(204,255,0,.55) }
+  ::placeholder{ color:var(--gris-2) }
+  textarea{ min-height:84px; resize:vertical }
+  .fila{ display:flex; gap:8px } .fila > *{ flex:1 }
+  .unidad-fija{ flex:0 0 auto !important; align-self:center; font-size:13px; font-weight:600; color:var(--gris); padding:0 4px; letter-spacing:.04em }
+
+  /* Opciones (sucursal, destino): como el selector de zonas */
+  .botones-op{ display:flex; flex-wrap:wrap; gap:6px }
+  .op{ flex:1 1 auto; min-height:46px; padding:9px 14px; font-size:14px; font-weight:500; border-radius:6px; font-family:inherit;
+    border:1px solid var(--borde); background:#fff; color:#52525b; cursor:pointer; text-align:left; letter-spacing:.02em; transition:.15s ease }
+  .op:active{ transform:translateY(1px) }
+  .op.sel{ background:var(--neon); color:var(--tinta); border-color:var(--neon); font-weight:600 }
+  .op small{ display:block; font-weight:400; font-size:12px; color:var(--gris); margin-top:1px; letter-spacing:0 }
+  .op.sel small{ color:rgba(3,23,22,.7) }
+  #op-sucursal .op{ text-align:center; text-transform:uppercase; letter-spacing:.06em }
+
+  /* Listas (clientes, tipos) */
+  .lista{ margin-top:8px; display:flex; flex-direction:column; gap:6px; max-height:330px; overflow:auto }
+  .item{ text-align:left; padding:11px 13px; border:1px solid var(--borde); border-radius:6px; background:#fff; font-family:inherit;
+    font-size:14px; cursor:pointer; color:var(--texto); transition:.15s ease }
+  .item:active{ background:var(--neon-suave); border-color:var(--neon) }
+  .item b{ display:block; color:var(--tinta); font-weight:500 } .item span{ display:block; font-size:12px; color:var(--gris-2); margin-top:1px }
+  .item.reciente{ background:var(--gris-claro); border-left:3px solid var(--neon) }
+  .vacio{ font-size:13px; color:var(--gris); padding:6px 2px; line-height:1.5 }
+  .elegido{ background:var(--gris-claro); border:1px solid var(--borde); border-left:3px solid var(--neon); border-radius:0 6px 6px 0; padding:11px 13px }
+  .elegido b{ display:block; font-size:15px; font-weight:500; color:var(--tinta) } .elegido span{ display:block; font-size:12px; color:var(--gris) }
+  .link{ background:none; border:none; color:var(--gris); font-family:inherit; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:10px 0 2px; cursor:pointer }
+  .link:hover{ color:var(--tinta) }
   .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px }
-  .chip{ border:1px solid var(--borde); background:#fff; border-radius:999px; padding:8px 12px; font-size:14px; cursor:pointer }
-  .unidad-fija{ flex:0 0 auto !important; align-self:center; font-weight:600; color:var(--suave); padding:0 4px }
-  .barra{ position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--borde); padding:10px 12px calc(10px + env(safe-area-inset-bottom)) }
-  .barra .dentro{ max-width:560px; margin:0 auto }
-  .btn{ width:100%; min-height:54px; font-size:18px; font-weight:700; border-radius:12px; border:none;
-    background:var(--tinta); color:var(--lima); cursor:pointer }
-  .btn.sec{ background:#fff; color:var(--tinta); border:1px solid var(--tinta) }
-  .btn:disabled{ opacity:.5 }
-  .aviso{ border-radius:10px; padding:10px 12px; font-size:14px; margin:10px 0 }
-  .aviso.error{ background:#FDECEA; color:var(--error) }
-  .aviso.info{ background:#FFF8E1; color:#7A5A00 }
-  .aviso.ok{ background:#E8F5E9; color:var(--ok) }
+  .chip{ border:1px solid var(--borde); background:#fff; border-radius:6px; padding:8px 11px; font-size:13px; font-family:inherit; color:var(--texto); cursor:pointer }
+
+  /* Botones: lima con texto oscuro (el par de marca) */
+  .barra{ position:fixed; left:0; right:0; bottom:0; background:rgba(255,255,255,.96); border-top:1px solid var(--borde); padding:10px 16px calc(10px + env(safe-area-inset-bottom)); z-index:4 }
+  .barra .dentro{ max-width:640px; margin:0 auto }
+  .btn{ width:100%; min-height:52px; font-size:15px; font-weight:600; border-radius:6px; border:1px solid var(--neon); font-family:inherit;
+    background:var(--neon); color:var(--tinta); cursor:pointer; transition:.15s ease; letter-spacing:.01em }
+  .btn:hover:not(:disabled){ background:var(--tinta); color:var(--neon); border-color:var(--tinta) }
+  .btn.sec{ background:#fff; color:var(--tinta); border-color:var(--borde); font-weight:500 }
+  .btn.sec:hover:not(:disabled){ background:var(--neon-suave); color:var(--tinta); border-color:var(--neon) }
+  .btn:disabled{ background:#f4f4f6; color:var(--gris-2); border-color:var(--borde) }
+
+  /* Avisos: línea de énfasis a la izquierda, como en la herramienta */
+  .aviso{ border-left:3px solid var(--neon); background:var(--gris-claro); border-radius:0 6px 6px 0; padding:10px 13px; font-size:13.5px; margin:0 0 12px; color:var(--texto); line-height:1.5 }
+  .aviso.error{ border-left-color:var(--error); background:#FEF3F2; color:#7A1A14 }
+  .aviso.info{ border-left-color:#E5B200; background:#FFFBEB; color:#6B4E00 }
+  .aviso.ok{ border-left-color:var(--ok); background:#F0FAF2; color:var(--ok) }
+  .aviso .link{ text-transform:none; letter-spacing:0; font-size:13.5px; color:inherit; text-decoration:underline; padding:0 }
   .oculto{ display:none !important }
-  .pantalla-centro{ text-align:center; padding:40px 16px }
-  .pantalla-centro h2{ margin:10px 0 }
-  .check{ font-size:56px }
-  .resumen{ width:100%; border-collapse:collapse; font-size:15px }
-  .resumen td{ padding:7px 4px; border-bottom:1px solid #EEE; vertical-align:top }
-  .resumen td:first-child{ color:var(--gris); width:40% }
-  .modal-fondo{ position:fixed; inset:0; background:rgba(3,32,36,.55); display:flex; align-items:flex-end; justify-content:center; z-index:10 }
-  .modal{ background:#fff; width:100%; max-width:560px; max-height:88vh; overflow:auto; border-radius:16px 16px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)) }
-  .modal h2{ margin:0 0 8px; font-size:19px }
-  .modal .fila{ margin-top:12px }
-  .cargando{ display:inline-block; width:18px; height:18px; border:3px solid rgba(198,245,0,.35); border-top-color:var(--lima); border-radius:50%; animation:g .8s linear infinite; vertical-align:-3px; margin-right:8px }
+
+  .pantalla-centro{ text-align:center; padding:44px 8px }
+  .pantalla-centro h2{ margin:14px 0 8px; font-size:22px; font-weight:500; color:var(--tinta); letter-spacing:-.01em }
+  .pantalla-centro p{ font-size:14px; color:var(--gris); line-height:1.55; margin:0 auto; max-width:420px }
+  .check{ width:58px; height:58px; margin:0 auto; border-radius:50%; display:grid; place-items:center; background:var(--neon); color:var(--tinta) }
+  .check.espera{ background:#fff; border:1px solid var(--borde) }
+  .check svg{ width:28px; height:28px }
+
+  .resumen{ width:100%; border-collapse:collapse; font-size:14px }
+  .resumen td{ padding:9px 2px; border-bottom:1px solid var(--borde); vertical-align:top; color:var(--tinta) }
+  .resumen tr:last-child td{ border-bottom:0 }
+  .resumen td:first-child{ color:var(--gris); width:38%; font-size:13px }
+  .resumen td b{ font-weight:500 }
+  .modal-fondo{ position:fixed; inset:0; background:rgba(3,23,22,.5); display:flex; align-items:flex-end; justify-content:center; z-index:10 }
+  .modal{ background:#fff; width:100%; max-width:640px; max-height:88vh; overflow:auto; border-radius:12px 12px 0 0; border-top:3px solid var(--neon);
+    padding:18px 18px calc(16px + env(safe-area-inset-bottom)) }
+  .modal h2{ margin:0 0 10px; font-size:17px; font-weight:500; color:var(--tinta) }
+  .modal .fila{ margin-top:14px }
+  .cargando{ display:inline-block; width:14px; height:14px; border:1.5px solid rgba(3,23,22,.25); border-top-color:var(--tinta); border-radius:50%; animation:g .7s linear infinite; vertical-align:-2px; margin-right:8px }
   @keyframes g{ to{ transform:rotate(360deg) } }
 </style>
 </head>
 <body>
+<div class="marca-agua" aria-hidden="true">
+  <svg viewBox="0 0 100 100" width="100%" height="100%"><g fill="none" stroke="#CCFF00">
+    <rect x="22" y="22" width="56" height="56" rx="13" transform="rotate(45 50 50)" stroke-width="7"/>
+    <circle cx="48.5" cy="55" r="10.5" stroke-width="6.5"/><path d="M59 41.5 V 68.5" stroke-width="6.5"/></g></svg>
+</div>
 <header>
-  <h1 id="titulo">Servicios Diarios</h1>
-  <p id="subtitulo">Registro de servicios</p>
+  <div class="dentro">
+    <svg class="logo" viewBox="0 0 260 46" role="img" aria-label="Ambipar">
+      <text x="0" y="35" font-family="'Barlow Semi Condensed','Exo 2',sans-serif" font-size="42" font-weight="600" letter-spacing="-1" fill="#031716">ambipar</text>
+      <g transform="translate(220 3)" fill="none" stroke="#031716">
+        <rect x="5" y="5" width="26" height="26" rx="6" transform="rotate(45 18 18)" stroke-width="3.2"/>
+        <circle cx="17.4" cy="19.8" r="4.9" stroke-width="3"/><path d="M22.3 13.4 V 26.2" stroke-width="3"/>
+      </g>
+    </svg>
+    <span class="separador"></span>
+    <div class="textos">
+      <h1 id="titulo">Servicios Diarios</h1>
+      <p id="subtitulo">Registro de servicios</p>
+    </div>
+  </div>
 </header>
 
 <main>
+  <div class="portada">
+    <span class="raya"></span>
+    <h2>Registro de servicios</h2>
+    <p>Un registro por cada retiro. Al enviarlo llega al jefe de la BO para su revisión.</p>
+  </div>
   <!-- Cargando -->
   <div id="p-cargando" class="pantalla-centro"><span class="cargando"></span> Cargando…</div>
 
@@ -184,7 +265,7 @@
 
   <!-- Enviado -->
   <div id="p-ok" class="oculto pantalla-centro">
-    <div class="check">✅</div>
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>Registro enviado</h2>
     <p id="ok-detalle"></p>
     <div style="margin-top:20px"><button class="btn" id="btn-otro">Registrar otro servicio</button></div>
@@ -192,7 +273,7 @@
 
   <!-- Guardado sin señal -->
   <div id="p-guardado" class="oculto pantalla-centro">
-    <div class="check">📶</div>
+    <div class="check espera"><svg viewBox="0 0 24 24" fill="none" stroke="#031716" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.3" r="1" fill="#031716"/></svg></div>
     <h2>Guardado en el celular</h2>
     <p>No hay conexión. El registro quedó guardado en este celular y se enviará solo cuando vuelva la señal (o al abrir el formulario de nuevo).</p>
     <div style="margin-top:20px"><button class="btn" id="btn-otro-2">Registrar otro servicio</button></div>
