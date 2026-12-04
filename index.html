@@ -1,514 +1,769 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#031716" />
-<title>Sistema Trazabilidad Ambipar Chile</title>
-
-<!-- =========================================================================
-     NEO SANS — hoja de estilos de Monotype
-     -------------------------------------------------------------------------
-     Monotype entrega una URL propia por proyecto, del tipo:
-        https://fast.fonts.net/t/1.css?apiType=css&projectid=XXXXXXXX
-     Reemplaza la línea comentada por esa URL cuando tengas la licencia.
-     Mientras tanto se usa Barlow Semi Condensed, la alternativa libre
-     más parecida a la tipografía del sitio de Ambipar.
-     ========================================================================= -->
-<!-- <link rel="stylesheet" href="https://fast.fonts.net/t/1.css?apiType=css&projectid=TU-PROYECTO"> -->
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicios Diarios</title>
+<meta name="theme-color" content="#CCFF00">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-
-<!-- =========================================================================
-     Tailwind CSS compilado y embebido: la pagina no depende de ningun CDN.
-     Contiene solo las clases realmente usadas en este archivo.
-     ========================================================================= -->
-<style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Neo Sans,Neo Sans W01,Exo\ 2,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.sticky{position:sticky}.-left-\[277px\]{left:-277px}.-top-\[18px\]{top:-18px}.top-0{top:0}.-z-10{z-index:-10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-10{margin-bottom:2.5rem}.mb-4{margin-bottom:1rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-7{margin-top:1.75rem}.mt-8{margin-top:2rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-20{height:5rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[3px\]{height:3px}.h-\[716px\]{height:716px}.h-full{height:100%}.w-1\.5{width:.375rem}.w-10{width:2.5rem}.w-6{width:1.5rem}.w-\[716px\]{width:716px}.w-auto{width:auto}.w-full{width:100%}.w-px{width:1px}.min-w-0{min-width:0}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-xl{max-width:36rem}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-6{gap:1.5rem}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-8>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem*var(--tw-space-y-reverse))}.overflow-hidden,.truncate{overflow:hidden}.truncate{text-overflow:ellipsis;white-space:nowrap}.rounded-\[1px\]{border-radius:1px}.rounded-\[3px\]{border-radius:3px}.rounded-\[4px\]{border-radius:4px}.rounded-lg{border-radius:8px}.rounded-md{border-radius:6px}.rounded-r-md{border-top-right-radius:6px;border-bottom-right-radius:6px}.border{border-width:1px}.border-l-\[3px\]{border-left-width:3px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-neon{--tw-border-opacity:1;border-color:rgb(204 255 0/var(--tw-border-opacity,1))}.border-zinc-200{--tw-border-opacity:1;border-color:rgb(228 228 231/var(--tw-border-opacity,1))}.border-zinc-300{--tw-border-opacity:1;border-color:rgb(212 212 216/var(--tw-border-opacity,1))}.border-l-zinc-200{--tw-border-opacity:1;border-left-color:rgb(228 228 231/var(--tw-border-opacity,1))}.bg-neon{--tw-bg-opacity:1;background-color:rgb(204 255 0/var(--tw-bg-opacity,1))}.bg-tinta{--tw-bg-opacity:1;background-color:rgb(3 23 22/var(--tw-bg-opacity,1))}.bg-tinta\/25{background-color:rgba(3,23,22,.25)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-zinc-100{--tw-bg-opacity:1;background-color:rgb(244 244 245/var(--tw-bg-opacity,1))}.bg-zinc-300{--tw-bg-opacity:1;background-color:rgb(212 212 216/var(--tw-bg-opacity,1))}.bg-zinc-50{--tw-bg-opacity:1;background-color:rgb(250 250 250/var(--tw-bg-opacity,1))}.object-contain{-o-object-fit:contain;object-fit:contain}.p-1{padding:.25rem}.p-6{padding:1.5rem}.p-\[18\%\]{padding:18%}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pt-7{padding-top:1.75rem}.text-center{text-align:center}.font-sans{font-family:Neo Sans,Neo Sans W01,Exo\ 2,system-ui,sans-serif}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-\[17px\]{font-size:17px}.text-sm{font-size:.875rem;line-height:1.25rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-\[0\.12em\]{letter-spacing:.12em}.tracking-\[0\.18em\]{letter-spacing:.18em}.text-tinta{--tw-text-opacity:1;color:rgb(3 23 22/var(--tw-text-opacity,1))}.text-tinta\/70{color:rgba(3,23,22,.7)}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-zinc-400{--tw-text-opacity:1;color:rgb(161 161 170/var(--tw-text-opacity,1))}.text-zinc-500{--tw-text-opacity:1;color:rgb(113 113 122/var(--tw-text-opacity,1))}.text-zinc-600{--tw-text-opacity:1;color:rgb(82 82 91/var(--tw-text-opacity,1))}.text-zinc-700{--tw-text-opacity:1;color:rgb(63 63 70/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-\[0\.17\]{opacity:.17}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.focus-within\:border-l-neon:focus-within{--tw-border-opacity:1;border-left-color:rgb(204 255 0/var(--tw-border-opacity,1))}.focus-within\:shadow-\[0_8px_30px_rgb\(0\2c 0\2c 0\2c 0\.04\)\]:focus-within{--tw-shadow:0 8px 30px rgb(0,0,0,0.04);--tw-shadow-colored:0 8px 30px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.hover\:-translate-y-0\.5:hover{--tw-translate-y:-0.125rem}.hover\:-translate-y-0\.5:hover,.hover\:-translate-y-px:hover{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:-translate-y-px:hover{--tw-translate-y:-1px}.hover\:translate-x-0\.5:hover{--tw-translate-x:0.125rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-l-neon:hover{--tw-border-opacity:1;border-left-color:rgb(204 255 0/var(--tw-border-opacity,1))}.hover\:bg-zinc-50:hover{--tw-bg-opacity:1;background-color:rgb(250 250 250/var(--tw-bg-opacity,1))}.hover\:text-tinta:hover{--tw-text-opacity:1;color:rgb(3 23 22/var(--tw-text-opacity,1))}.hover\:shadow-\[0_8px_30px_rgb\(0\2c 0\2c 0\2c 0\.04\)\]:hover{--tw-shadow:0 8px 30px rgb(0,0,0,0.04);--tw-shadow-colored:0 8px 30px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.group:focus-within .group-focus-within\:bg-neon{--tw-bg-opacity:1;background-color:rgb(204 255 0/var(--tw-bg-opacity,1))}.group:focus-within .group-focus-within\:text-tinta{--tw-text-opacity:1;color:rgb(3 23 22/var(--tw-text-opacity,1))}.group:hover .group-hover\:bg-neon,.group\/b:hover .group-hover\/b\:bg-neon{--tw-bg-opacity:1;background-color:rgb(204 255 0/var(--tw-bg-opacity,1))}.group:hover .group-hover\:text-tinta{--tw-text-opacity:1;color:rgb(3 23 22/var(--tw-text-opacity,1))}.aria-pressed\:bg-neon[aria-pressed=true]{--tw-bg-opacity:1;background-color:rgb(204 255 0/var(--tw-bg-opacity,1))}.aria-pressed\:font-medium[aria-pressed=true]{font-weight:500}.aria-pressed\:text-tinta[aria-pressed=true]{--tw-text-opacity:1;color:rgb(3 23 22/var(--tw-text-opacity,1))}@media (min-width:1024px){.lg\:sticky{position:sticky}.lg\:top-24{top:6rem}.lg\:grid-cols-\[minmax\(0\2c 1fr\)_290px\]{grid-template-columns:minmax(0,1fr) 290px}}</style>
-
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
-  html, body{ overflow-x:hidden }
-  .premium-heading{ letter-spacing:-0.01em }
-
-  /* Indicador de sistema activo: el único elemento animado de la interfaz */
-  .punto{ width:6px; height:6px; border-radius:9999px; background:#d4d4d8; flex-shrink:0 }
-  .punto.listo{ background:#CCFF00; animation:latir 2.4s ease-in-out infinite }
-  @keyframes latir{ 0%,100%{opacity:1} 50%{opacity:.35} }
-
-  /* -----------------------------------------------------------------------
-     Clases que app.js crea al vuelo. Se definen acá para que el HTML y el
-     JavaScript sigan hablando el mismo idioma sin tener que tocar app.js.
-     ----------------------------------------------------------------------- */
-  /* Botón primario en lima con texto oscuro: es el par de marca de Ambipar
-     y el punto de mayor contraste de la pantalla. */
-  .btn{
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#CCFF00; color:#031716; border:1px solid #CCFF00; border-radius:6px;
-    padding:.6rem 1.15rem; font-size:.8125rem; font-weight:600;
-    cursor:pointer; transition:.15s ease;
+  /* Mismo lenguaje visual que la herramienta Sistema Trazabilidad Ambipar (GitHub Pages) */
+  :root{
+    --tinta:#031716; --neon:#CCFF00; --neon-suave:#FBFFE8; --fondo:#f4f4f5; --gris-claro:#F9F9FB;
+    --borde:#e4e4e7; --texto:#3f3f46; --gris:#71717a; --gris-2:#a1a1aa; --error:#B3261E; --ok:#1B7F3B;
   }
-  .btn:hover:not(:disabled){
-    background:#031716; color:#CCFF00; border-color:#031716;
-    box-shadow:0 8px 30px rgb(0 0 0 / .06);
-  }
-  .btn:disabled{ background:#f4f4f6; color:#a1a1aa; border-color:#e4e4e7; cursor:not-allowed }
-  .btn.secundario{ background:#fff; color:#031716; border-color:#e4e4e7; font-weight:500 }
-  .btn.secundario:hover{ border-color:#CCFF00; background:#FBFFE8 }
+  *{ box-sizing:border-box }
+  html{ background:var(--fondo) }
+  body{ background:transparent }   /* así la marca de agua (z-index -1) se ve sobre el fondo */
+  html,body{ margin:0; padding:0; color:var(--texto); overflow-x:clip;
+    font-family:"Neo Sans","Neo Sans W01","Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font-size:16px; -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased }
+  ::selection{ background:var(--neon); color:var(--tinta) }
 
-  .quitar{
-    background:none; border:0; cursor:pointer; padding:2px 4px;
-    font-size:.6875rem; letter-spacing:.08em; text-transform:uppercase; color:#a1a1aa;
-  }
-  .quitar:hover{ color:#031716 }
+  /* Marca de agua: la "a" de Ambipar, como en la herramienta */
+  .marca-agua{ position:fixed; left:-277px; top:-18px; width:716px; height:716px; opacity:.17; pointer-events:none; z-index:-1; user-select:none }
+  .marca-agua img{ width:100%; height:100%; object-fit:contain; display:block }
 
-  .spin{
-    width:12px; height:12px; border:1.5px solid rgba(3,23,22,.25);
-    border-top-color:#031716; border-radius:50%;
-    animation:giro .7s linear infinite; margin-right:.5rem;
-  }
-  @keyframes giro{ to{ transform:rotate(360deg) } }
+  /* Barra superior lima */
+  header{ position:sticky; top:0; z-index:5; background:var(--neon); color:var(--tinta) }
+  header .dentro{ max-width:640px; margin:0 auto; height:64px; padding:0 16px; display:flex; align-items:center; gap:14px }
+  header .logo{ height:28px; width:auto; flex:0 0 auto; display:block }
+  @media (min-width:640px){ header .dentro{ height:80px; gap:24px } header .logo{ height:32px } header h1{ font-size:17px } }
+  header .separador{ width:1px; height:30px; background:rgba(3,23,22,.25); flex:0 0 auto }
+  header .textos{ min-width:0; line-height:1.2 }
+  header h1{ margin:0; font-size:16px; font-weight:500; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  header p{ margin:2px 0 0; font-size:12.5px; color:rgba(3,23,22,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 
+  main{ max-width:640px; margin:0 auto; padding:26px 16px 36px }
+  .portada{ margin:0 2px 18px }
+  .portada .raya{ display:block; width:40px; height:3px; background:var(--neon); margin-bottom:14px }
+  .portada h2{ margin:0; font-size:26px; font-weight:500; color:var(--tinta); letter-spacing:-.01em; line-height:1.15 }
+  .portada p{ margin:8px 0 0; font-size:14px; color:var(--gris); line-height:1.55 }
+  .titulo-portada{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 12px }
+  .etiqueta{ display:inline-block; border-radius:4px; background:#e9e9ec; padding:3px 8px; font-size:10px; font-weight:500;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--gris); white-space:nowrap }
+  /* Pie igual al del sistema */
+  footer{ border-top:1px solid var(--borde); background:#fff }
+  footer .dentro{ max-width:640px; margin:0 auto; padding:22px 16px calc(96px + env(safe-area-inset-bottom)); font-size:12px; color:var(--gris-2); line-height:1.5; text-align:center }
+
+  /* Tarjetas numeradas 01, 02… (como los pasos de la herramienta) */
+  #p-form{ counter-reset:paso }
+  .tarjeta{ background:#fff; border:1px solid var(--borde); border-left:3px solid var(--borde); border-radius:8px;
+    padding:18px 18px 18px 17px; margin:0 0 12px; transition:border-color .25s ease, box-shadow .25s ease }
+  .tarjeta:focus-within{ border-left-color:var(--neon); box-shadow:0 8px 30px rgb(0 0 0 / .04) }
+  .tarjeta[data-campo]{ counter-increment:paso }
+  .tarjeta.falta{ border-color:var(--error); border-left-color:var(--error); box-shadow:0 0 0 3px rgba(179,38,30,.08) }
+  label.titulo{ display:flex; align-items:baseline; gap:10px; font-weight:500; font-size:15px; color:var(--tinta); margin-bottom:10px; letter-spacing:-.01em }
+  .tarjeta[data-campo] label.titulo::before{ content:counter(paso, decimal-leading-zero); flex:0 0 auto;
+    display:inline-flex; align-items:center; justify-content:center; height:20px; min-width:26px; padding:0 4px; border-radius:3px;
+    background:#f4f4f5; color:var(--gris); font-size:10.5px; font-weight:600; transition:background .25s, color .25s }
+  .tarjeta[data-campo]:focus-within label.titulo::before{ background:var(--neon); color:var(--tinta) }
+  label.titulo .ob{ color:var(--error); margin-left:-6px }
+  .ayuda{ font-size:13px; color:var(--gris); margin:-4px 0 10px; line-height:1.5 }
+  .msg-falta{ display:none; color:var(--error); font-size:13px; margin-top:8px }
+  .tarjeta.falta .msg-falta{ display:block }
+
+  input[type=text], input[type=date], input[type=search], input:not([type]), select, textarea{
+    width:100%; font-size:16px; padding:12px 13px; border:1px solid var(--borde); border-radius:6px;
+    background:#fff; color:var(--tinta); font-family:inherit; -webkit-appearance:none; appearance:none }
+  select{ background-image:linear-gradient(45deg,transparent 50%,var(--gris) 50%),linear-gradient(135deg,var(--gris) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size:5px 5px; background-repeat:no-repeat; padding-right:34px }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--tinta); box-shadow:0 0 0 3px rgba(204,255,0,.55) }
+  ::placeholder{ color:var(--gris-2) }
+  textarea{ min-height:84px; resize:vertical }
+  .fila{ display:flex; gap:8px } .fila > *{ flex:1 }
+  .unidad-fija{ flex:0 0 auto !important; align-self:center; font-size:13px; font-weight:600; color:var(--gris); padding:0 4px; letter-spacing:.04em }
+
+  /* Opciones (sucursal, destino): como el selector de zonas */
+  .botones-op{ display:flex; flex-wrap:wrap; gap:6px }
+  .op{ flex:1 1 auto; min-height:46px; padding:9px 14px; font-size:14px; font-weight:500; border-radius:6px; font-family:inherit;
+    border:1px solid var(--borde); background:#fff; color:#52525b; cursor:pointer; text-align:left; letter-spacing:.02em; transition:.15s ease }
+  .op:active{ transform:translateY(1px) }
+  .op.sel{ background:var(--neon); color:var(--tinta); border-color:var(--neon); font-weight:600 }
+  .op small{ display:block; font-weight:400; font-size:12px; color:var(--gris); margin-top:1px; letter-spacing:0 }
+  .op.sel small{ color:rgba(3,23,22,.7) }
+  #op-sucursal .op{ text-align:center; text-transform:uppercase; letter-spacing:.06em }
+
+  /* Listas (clientes, tipos) */
+  .lista{ margin-top:8px; display:flex; flex-direction:column; gap:6px; max-height:330px; overflow:auto }
+  .item{ text-align:left; padding:11px 13px; border:1px solid var(--borde); border-radius:6px; background:#fff; font-family:inherit;
+    font-size:14px; cursor:pointer; color:var(--texto); transition:.15s ease }
+  .item:active{ background:var(--neon-suave); border-color:var(--neon) }
+  .item b{ display:block; color:var(--tinta); font-weight:500 } .item span{ display:block; font-size:12px; color:var(--gris-2); margin-top:1px }
+  .item.reciente{ background:var(--gris-claro); border-left:3px solid var(--neon) }
+  .vacio{ font-size:13px; color:var(--gris); padding:6px 2px; line-height:1.5 }
+  .elegido{ background:var(--gris-claro); border:1px solid var(--borde); border-left:3px solid var(--neon); border-radius:0 6px 6px 0; padding:11px 13px }
+  .elegido b{ display:block; font-size:15px; font-weight:500; color:var(--tinta) } .elegido span{ display:block; font-size:12px; color:var(--gris) }
+  .link{ background:none; border:none; color:var(--gris); font-family:inherit; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; padding:10px 0 2px; cursor:pointer }
+  .link:hover{ color:var(--tinta) }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px }
+  .chip{ border:1px solid var(--borde); background:#fff; border-radius:6px; padding:8px 11px; font-size:13px; font-family:inherit; color:var(--texto); cursor:pointer }
+
+  /* Botones: lima con texto oscuro (el par de marca) */
+  .barra{ position:fixed; left:0; right:0; bottom:0; padding:0 16px calc(14px + env(safe-area-inset-bottom)); z-index:4; pointer-events:none }
+  .barra .dentro{ max-width:420px; margin:0 auto; pointer-events:auto }
+  .barra .btn{ box-shadow:0 10px 28px rgb(3 23 22 / .22) }
+  .btn{ width:100%; min-height:52px; font-size:15px; font-weight:600; border-radius:6px; border:1px solid var(--neon); font-family:inherit;
+    background:var(--neon); color:var(--tinta); cursor:pointer; transition:.15s ease; letter-spacing:.01em }
+  .btn:hover:not(:disabled){ background:var(--tinta); color:var(--neon); border-color:var(--tinta) }
+  .btn.sec{ background:#fff; color:var(--tinta); border-color:var(--borde); font-weight:500 }
+  .btn.sec:hover:not(:disabled){ background:var(--neon-suave); color:var(--tinta); border-color:var(--neon) }
+  .btn:disabled{ background:#f4f4f6; color:var(--gris-2); border-color:var(--borde) }
+
+  /* Avisos: línea de énfasis a la izquierda, como en la herramienta */
+  .aviso{ border-left:3px solid var(--neon); background:var(--gris-claro); border-radius:0 6px 6px 0; padding:10px 13px; font-size:13.5px; margin:0 0 12px; color:var(--texto); line-height:1.5 }
+  .aviso.error{ border-left-color:var(--error); background:#FEF3F2; color:#7A1A14 }
+  .aviso.info{ border-left-color:#E5B200; background:#FFFBEB; color:#6B4E00 }
+  .aviso.ok{ border-left-color:var(--ok); background:#F0FAF2; color:var(--ok) }
+  .aviso .link{ text-transform:none; letter-spacing:0; font-size:13.5px; color:inherit; text-decoration:underline; padding:0 }
   .oculto{ display:none !important }
 
-  /* Alertas: línea de énfasis de 1px, sin fondos de color */
-  .alerta{
-    border-left:3px solid #CCFF00; background:#F9F9FB;
-    border-radius:0 6px 6px 0; padding:.7rem 1rem;
-    margin-bottom:.5rem; font-size:.8125rem; color:#3f3f46;
-  }
-  .alerta b{ color:#031716; font-weight:500 }
+  .pantalla-centro{ text-align:center; padding:44px 8px }
+  .pantalla-centro h2{ margin:14px 0 8px; font-size:22px; font-weight:500; color:var(--tinta); letter-spacing:-.01em }
+  .pantalla-centro p{ font-size:14px; color:var(--gris); line-height:1.55; margin:0 auto; max-width:420px }
+  .check{ width:58px; height:58px; margin:0 auto; border-radius:50%; display:grid; place-items:center; background:var(--neon); color:var(--tinta) }
+  .check.espera{ background:#fff; border:1px solid var(--borde) }
+  .check svg{ width:28px; height:28px }
 
-  /* Listas de archivos: filas compactas separadas por 1px */
-  #lista-archivos li, #lista-base li{
-    display:flex; align-items:center; justify-content:space-between; gap:1rem;
-    padding:.7rem .9rem; font-size:.8125rem; color:#3f3f46;
-    border:1px solid #e4e4e7; border-radius:6px; margin-bottom:.375rem;
-    background:#fff;
-  }
-  #lista-base li{ background:#F9F9FB; border-left:3px solid #CCFF00 }
-  #lista-base li b{ font-weight:500; color:#031716 }
-  .fecha{ font-size:.6875rem; color:#a1a1aa; white-space:nowrap }
-
-  .dropzone{ transition:.15s ease }
-  .dropzone:hover, .dropzone.drag{ border-color:#CCFF00; background:#FBFFE8 }
-
-  /* Carpeta de OneDrive conectada */
-  #bloque-carpeta{ border:1px solid #e4e4e7; border-left:3px solid #CCFF00; border-radius:6px; background:#F9F9FB; padding:.9rem 1rem }
-  #bloque-carpeta .botones{ display:flex; flex-wrap:wrap; align-items:center; gap:.6rem }
-  #bloque-carpeta .btn{ margin:0 }
-  #estado-carpeta{ margin-top:.6rem; font-size:.8125rem; color:#52525b; line-height:1.55 }
-  #lista-carpeta{ margin-top:.5rem }
-  #lista-carpeta li{ display:flex; justify-content:space-between; gap:1rem; padding:.4rem .2rem; font-size:.75rem; color:#3f3f46; border-bottom:1px solid #ececef }
-  #lista-carpeta li.falta{ color:#B4610A }
-  #lista-carpeta .origen{ font-size:.6875rem; color:#a1a1aa; white-space:nowrap }
-  #base-carpeta{ border:1px solid #e4e4e7; border-left:3px solid #CCFF00; border-radius:6px; background:#F9F9FB; padding:.9rem 1rem }
-  #base-carpeta .botones{ display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-top:.6rem }
-  #base-carpeta .btn{ margin:0 }
-  #base-carpeta .botones:has(button[style*="display: none"]){ margin-top:0 }
-  #estado-base-carpeta{ font-size:.8125rem; color:#52525b; line-height:1.55 }
-
-  #resultado{ display:none }
-
-  /* -----------------------------------------------------------------------
-     Tabla de registros densos: solo líneas horizontales de 1px, sin bordes
-     verticales ni filas alternadas. Padding vertical ajustado (py-3).
-     ----------------------------------------------------------------------- */
-  table{ width:100%; border-collapse:collapse; font-size:.8125rem }
-  th{
-    text-align:left; padding:.5rem .75rem;
-    border-bottom:2px solid #CCFF00;
-    font-size:.75rem; font-weight:400; color:#71717a;
-  }
-  th .orden{ display:inline-flex; align-items:center; gap:.35rem; color:inherit }
-  th svg{ opacity:.45 }
-  td{
-    padding:.75rem; border-bottom:1px solid #e4e4e7; color:#3f3f46;
-    font-variant-numeric:tabular-nums;
-  }
-  tbody tr:last-child td{ border-bottom:0 }
-  tbody tr:hover td{ background:#FAFAFA }
-  /* Columna numérica alineada a la derecha para lectura de ingeniería */
-  th:nth-child(3), td:nth-child(3){ text-align:right }
-
-  #registro{
-    font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:.7188rem;
-    line-height:1.7; color:#52525b; background:#F9F9FB;
-    border:1px solid #e4e4e7; border-radius:6px; padding:1rem 1.15rem;
-    white-space:pre-wrap; max-height:20rem; overflow:auto; margin-top:1rem;
-  }
-
-  input[type=file]{ display:none }
-  ::selection{ background:#CCFF00; color:#031716 }
-
-  /* Cursor estándar del sistema; manito solo en lo que se puede clickear */
-  a, button, label, summary, [role="button"], .zona-btn, .dropzone, .quitar, .btn{
-    cursor: pointer;
-  }
-  button:disabled, .btn:disabled{ cursor: not-allowed }
-  input, textarea, select{ cursor: text }
-
-  /* Relieve sutil en los botones */
-  .btn{ will-change: transform }
-  .btn:hover:not(:disabled){ transform: translateY(-1px) }
-  .btn:active:not(:disabled){ transform: translateY(0) }
-
-  /* ---------------------------------------------------------
-     TÍTULO PRINCIPAL
-     El título pasó de "Trazabilidad." a "Sistema Trazabilidad
-     Ambipar": es mucho más largo, así que en pantallas angostas
-     hay que bajarle el cuerpo para que no ocupe media pantalla.
-     Va acá y no como clase de Tailwind porque la hoja de estilos
-     viene precompilada: solo existen las clases que ya estaban
-     en uso, y text-3xl no es una de ellas.
-     --------------------------------------------------------- */
-  h1.premium-heading { line-height: 1.1; }
-  @media (max-width: 640px) {
-    h1.premium-heading { font-size: 1.75rem; }
-  }
+  .resumen{ width:100%; border-collapse:collapse; font-size:14px }
+  .resumen td{ padding:9px 2px; border-bottom:1px solid var(--borde); vertical-align:top; color:var(--tinta) }
+  .resumen tr:last-child td{ border-bottom:0 }
+  .resumen td:first-child{ color:var(--gris); width:38%; font-size:13px }
+  .resumen td b{ font-weight:500 }
+  .modal-fondo{ position:fixed; inset:0; background:rgba(3,23,22,.78); display:flex; align-items:center; justify-content:center; z-index:10; padding:16px }
+  .modal{ background:#fff; width:100%; max-width:520px; max-height:calc(100vh - 32px); overflow:auto; border-radius:12px; border-top:3px solid var(--neon);
+    padding:18px; box-shadow:0 20px 60px rgb(0 0 0 / .35) }
+  .modal h2{ margin:0 0 10px; font-size:17px; font-weight:500; color:var(--tinta) }
+  .modal .fila{ margin-top:14px }
+  .cargando{ display:inline-block; width:14px; height:14px; border:1.5px solid rgba(3,23,22,.25); border-top-color:var(--tinta); border-radius:50%; animation:g .7s linear infinite; vertical-align:-2px; margin-right:8px }
+  @keyframes g{ to{ transform:rotate(360deg) } }
 </style>
 </head>
-
-<body class="bg-zinc-100 font-sans text-tinta antialiased">
-<!-- =========================================================================
-     MARCA DE AGUA: la "a" del logo Ambipar en megazoom.
-     Se ve solo un trozo, anclado a la esquina superior izquierda. Va detrás
-     de todo y no intercepta clics.
-     ========================================================================= -->
-<div aria-hidden="true"
-     class="pointer-events-none fixed -left-[277px] -top-[18px] -z-10 h-[716px] w-[716px] select-none opacity-[0.17]">
-
-  <!-- El isotipo oficial (ambipar-a-verde.png, fondo transparente) ampliado.
-       Si el archivo todavía no está en el repositorio, se dibuja el de
-       respaldo y la página nunca muestra una imagen rota. -->
-  <img src="ambipar-a-verde.png" alt="" class="h-full w-full object-contain"
-       onerror="this.style.display='none';document.getElementById('a-respaldo').style.display='block'">
-
-  <div id="a-respaldo" class="hidden h-full w-full p-[18%]">
-    <svg viewBox="0 0 100 100" class="h-full w-full">
-    <!-- Rombo redondeado + "a" de una sola planta: la misma construcción
-         del isotipo (cuenco circular con asta recta a la derecha). -->
-    <g fill="none" stroke="#CCFF00" stroke-linecap="butt">
-      <rect x="22" y="22" width="56" height="56" rx="13"
-            transform="rotate(45 50 50)" stroke-width="7"/>
-      <circle cx="48.5" cy="55" r="10.5" stroke-width="6.5"/>
-      <path d="M59 41.5 V 68.5" stroke-width="6.5"/>
-      </g>
-    </svg>
+<body>
+<!-- Marca de agua: la "a" de Ambipar, la misma imagen de la herramienta (raíz del repositorio).
+     Si no está (por ejemplo, al abrirlo desde Google), se dibuja la de respaldo. -->
+<div class="marca-agua" aria-hidden="true">
+  <img src="../ambipar-a-verde.png" alt="" onerror="this.style.display='none';document.getElementById('a-respaldo').style.display='block'">
+  <div id="a-respaldo" style="display:none;width:100%;height:100%;padding:18%">
+    <svg viewBox="0 0 100 100" width="100%" height="100%"><g fill="none" stroke="#CCFF00">
+      <rect x="22" y="22" width="56" height="56" rx="13" transform="rotate(45 50 50)" stroke-width="7"/>
+      <circle cx="48.5" cy="55" r="10.5" stroke-width="6.5"/><path d="M59 41.5 V 68.5" stroke-width="6.5"/></g></svg>
   </div>
 </div>
-
-
-<!-- ========================= BARRA SUPERIOR ========================= -->
-<!-- Bloque sólido de marca: lima corporativo con tipografía en oscuro
-     institucional, replicando el patrón editorial de Ambipar. -->
-<header class="sticky top-0 z-50 bg-neon">
-  <div class="mx-auto flex h-20 max-w-6xl items-center gap-6 px-6">
-
-    <img src="ambipar-logo.png" alt="Ambipar" class="h-8 w-auto"
+<header>
+  <div class="dentro">
+    <img class="logo" src="../ambipar-logo.png" alt="Ambipar"
          onerror="this.style.display='none';document.getElementById('logo-respaldo').style.display='block'">
-    <svg id="logo-respaldo" viewBox="0 0 260 46" class="hidden h-8 w-auto" aria-label="Ambipar">
-      <text x="0" y="35" font-family="'Barlow Semi Condensed', sans-serif" font-size="42"
-            font-weight="600" letter-spacing="-1" fill="#031716">ambipar</text>
-      <g transform="translate(220 3)" fill="none" stroke="#031716" stroke-linecap="butt">
+    <svg class="logo" id="logo-respaldo" style="display:none" viewBox="0 0 260 46" role="img" aria-label="Ambipar">
+      <text x="0" y="35" font-family="'Barlow Semi Condensed','Exo 2',sans-serif" font-size="42" font-weight="600" letter-spacing="-1" fill="#031716">ambipar</text>
+      <g transform="translate(220 3)" fill="none" stroke="#031716">
         <rect x="5" y="5" width="26" height="26" rx="6" transform="rotate(45 18 18)" stroke-width="3.2"/>
-        <circle cx="17.4" cy="19.8" r="4.9" stroke-width="3"/>
-        <path d="M22.3 13.4 V 26.2" stroke-width="3"/>
+        <circle cx="17.4" cy="19.8" r="4.9" stroke-width="3"/><path d="M22.3 13.4 V 26.2" stroke-width="3"/>
       </g>
     </svg>
-
-    <span class="h-9 w-px bg-tinta/25"></span>
-
-    <div class="min-w-0 leading-tight">
-      <p class="premium-heading truncate text-[17px] font-medium text-tinta">
-        Sistema Trazabilidad Ambipar
-      </p>
-      <p class="mt-0.5 text-[13px] text-tinta/70">Inteligencia Circular LATAM</p>
-    </div>
-
-    <div id="estado-motor"
-         class="ml-auto flex items-center gap-2 rounded-md bg-tinta px-3 py-2 text-[12px] text-white">
-      <span class="punto" id="punto-motor"></span>
-      <span id="txt-motor">Iniciando el motor…</span>
+    <span class="separador"></span>
+    <div class="textos">
+      <h1>Sistema Trazabilidad Ambipar</h1>
+      <p id="subtitulo">Servicios Diarios</p>
     </div>
   </div>
 </header>
 
-<div class="mx-auto max-w-6xl px-6 py-12">
+<main>
+  <div class="portada">
+    <span class="raya"></span>
+    <div class="titulo-portada"><h2 id="titulo">Servicios Diarios</h2></div>
+    <p>Registro por cada retiro.</p>
+  </div>
+  <!-- Cargando -->
+  <div id="p-cargando" class="pantalla-centro"><span class="cargando"></span> Cargando…</div>
 
-  <!-- ========================= ENCABEZADO ========================= -->
-  <div class="mb-10">
-    <div>
-      <span class="mb-4 block h-[3px] w-10 bg-neon"></span>
-      <h1 class="premium-heading text-4xl font-medium text-tinta">
-        Sistema Trazabilidad Ambipar Chile
-      </h1>
-      <p class="mt-2.5 max-w-lg text-sm leading-relaxed text-zinc-500">
-        Subir archivos Excel por zona. El sistema los procesa y entrega
-        consolidado listo para descargar.
-      </p>
+  <!-- Clave -->
+  <div id="p-clave" class="oculto">
+    <div class="tarjeta">
+      <label class="titulo" for="in-clave">Clave de acceso</label>
+      <p class="ayuda">Te la da el jefe de la base. Se pide una sola vez en este celular.</p>
+      <input id="in-clave" type="text" autocomplete="off" autocapitalize="off">
+      <div id="clave-error" class="aviso error oculto"></div>
+      <div style="margin-top:12px"><button class="btn" id="btn-clave">Entrar</button></div>
     </div>
   </div>
 
-  <!-- ============ MAQUETACIÓN ASIMÉTRICA: 1fr + columna técnica ============ -->
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
+  <!-- Formulario -->
+  <form id="p-form" class="oculto" novalidate onsubmit="return false">
+    <div id="aviso-pendientes" class="aviso info oculto"></div>
 
-    <!-- ---------------- COLUMNA PRINCIPAL ---------------- -->
-    <div class="min-w-0 space-y-5">
-
-      <!-- 01 · ZONA -->
-      <section class="group rounded-lg border border-zinc-200 border-l-[3px] border-l-zinc-200 bg-white p-6 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:border-l-neon hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-within:border-l-neon focus-within:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-        <div class="flex items-baseline gap-3">
-          <span class="inline-flex h-5 w-6 items-center justify-center rounded-[3px] bg-zinc-100 text-[10px] font-semibold text-zinc-500 transition-colors duration-300 group-hover:bg-neon group-hover:text-tinta group-focus-within:bg-neon group-focus-within:text-tinta">01</span>
-          <h2 class="premium-heading text-[15px] font-medium text-tinta">Zona</h2>
-        </div>
-        <p class="mt-1.5 text-[13px] text-zinc-500">
-          Ámbito del procesamiento. Cada zona tiene sus propias fuentes y reglas.
-        </p>
-
-        <div id="zonas" class="mt-5 inline-flex rounded-md border border-zinc-200 p-1">
-          <button class="zona-btn rounded-[4px] px-5 py-2 text-[13px] text-zinc-500 transition-all duration-300 ease-in-out hover:-translate-y-px hover:bg-zinc-50
-                         hover:text-tinta aria-pressed:bg-neon aria-pressed:text-tinta aria-pressed:font-medium"
-                  data-zona="RM" aria-pressed="false">RM</button>
-          <button class="zona-btn rounded-[4px] px-5 py-2 text-[13px] text-zinc-500 transition-all duration-300 ease-in-out hover:-translate-y-px hover:bg-zinc-50
-                         hover:text-tinta aria-pressed:bg-neon aria-pressed:text-tinta aria-pressed:font-medium"
-                  data-zona="SUR" aria-pressed="false">SUR</button>
-          <button class="zona-btn rounded-[4px] px-5 py-2 text-[13px] text-zinc-500 transition-all duration-300 ease-in-out hover:-translate-y-px hover:bg-zinc-50
-                         hover:text-tinta aria-pressed:bg-neon aria-pressed:text-tinta aria-pressed:font-medium"
-                  data-zona="NORTE" aria-pressed="false">NORTE</button>
-          <!-- Separador: "Unir zonas" no es una zona más. El color va inline
-               porque la hoja de Tailwind viene precompilada y no trae la
-               clase bg-zinc-200 (no se usa en ninguna otra parte). -->
-          <span class="mx-1 my-1 w-px" style="background:#e4e4e7"></span>
-          <button class="zona-btn rounded-[4px] px-5 py-2 text-[13px] text-zinc-500 transition-all duration-300 ease-in-out hover:-translate-y-px hover:bg-zinc-50
-                         hover:text-tinta aria-pressed:bg-neon aria-pressed:text-tinta aria-pressed:font-medium"
-                  data-zona="UNIR" aria-pressed="false">UNIR ZONAS</button>
-          <button class="zona-btn rounded-[4px] px-5 py-2 text-[13px] text-zinc-500 transition-all duration-300 ease-in-out hover:-translate-y-px hover:bg-zinc-50
-                         hover:text-tinta aria-pressed:bg-neon aria-pressed:text-tinta aria-pressed:font-medium"
-                  data-zona="SIMPLE_ROUTE" aria-pressed="false">SIMPLE ROUTE</button>
-        </div>
-
-        <p id="aviso-unir" class="mt-4 hidden rounded-r-md border-l-[3px] border-neon bg-zinc-50 px-4 py-3 text-[13px] leading-relaxed text-zinc-600">
-          <b>Unir zonas no vuelve a consolidar nada.</b> Suelta abajo los archivos
-          que la app ya generó — los del mes (<code>MES_2026-07_RM.xlsx</code>) o los
-          del año (<code>TRAZABILIDAD_RM_2026-07.xlsx</code>) — y los apila en uno solo,
-          con una columna <b>ZONA</b> al final. Pueden ser dos o tres. No mezcles los
-          del mes con los del año.
-          <br><b>Reproceso:</b> con los del mes puedes soltar varios meses juntos
-          (por ejemplo septiembre y octubre de las tres zonas). Sale un solo archivo
-          con una columna <b>PERIODO</b> además de ZONA.
-        </p>
-
-        <p id="aviso-sr" class="mt-4 hidden rounded-r-md border-l-[3px] border-neon bg-zinc-50 px-4 py-3 text-[13px] leading-relaxed text-zinc-600">
-          <b>Control cruzado contra Simple Route.</b> Responde una pregunta que ningún
-          otro control responde: <i>todo lo que Simple Route dice que fue disposición
-          final, ¿existe en BO San Bernardo con el mismo cliente, contrato y pesaje?</i>
-          Suelta abajo <b>dos archivos</b>: la exportación de Simple Route y
-          <code>BBDD BO SAN BERNARDO.xlsx</code>. No consolida nada: solo audita. Solo aplica a RM.
-        </p>
-      </section>
-
-      <!-- 02 · ARCHIVOS BASE -->
-      <section class="group rounded-lg border border-zinc-200 border-l-[3px] border-l-zinc-200 bg-white p-6 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:border-l-neon hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-within:border-l-neon focus-within:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-        <div class="flex flex-wrap items-baseline gap-3">
-          <span class="inline-flex h-5 w-6 items-center justify-center rounded-[3px] bg-zinc-100 text-[10px] font-semibold text-zinc-500 transition-colors duration-300 group-hover:bg-neon group-hover:text-tinta group-focus-within:bg-neon group-focus-within:text-tinta">02</span>
-          <h2 class="premium-heading text-[15px] font-medium text-tinta">Archivos base</h2>
-          <span class="rounded-[4px] bg-zinc-100 px-2 py-0.5 text-[10px] font-medium tracking-[0.12em] text-zinc-500">
-            SE SUBEN UNA SOLA VEZ
-          </span>
-        </div>
-        <p class="mt-1.5 max-w-xl text-[13px] leading-relaxed text-zinc-500">
-          Homologación, Destinatarios, Clasificación SINADER y Transportistas son los
-          mismos para las tres zonas. Con la carpeta de OneDrive conectada se leen solos
-          de “Información Base”; si no, se usan los guardados en este computador.
-        </p>
-
-        <!-- Archivos base desde la carpeta de OneDrive conectada -->
-        <div id="base-carpeta" class="mt-5">
-          <p id="estado-base-carpeta"></p>
-          <div class="botones">
-            <button id="btn-conectar-base" type="button" class="btn secundario">Conectar carpeta de OneDrive</button>
-          </div>
-        </div>
-
-        <p id="estado-base"
-           class="mt-5 rounded-r-md border-l-[3px] border-neon bg-zinc-50 px-4 py-2.5 text-[13px] text-zinc-600">
-          Iniciando…
-        </p>
-
-        <ul id="lista-base" class="mt-4"></ul>
-
-        <label id="dropzone-base" for="input-base"
-               class="dropzone mt-4 block cursor-pointer rounded-md border border-dashed border-zinc-300 px-5 py-5 text-center">
-          <span class="text-[13px] font-medium text-tinta">Actualizar archivos base</span>
-          <span class="mt-0.5 block text-[12px] text-zinc-400">
-            Los 4 Excel sueltos, o la carpeta “Información Base” en .zip
-          </span>
-        </label>
-        <input type="file" id="input-base" multiple accept=".xlsx,.zip" />
-
-        <button id="btn-borrar-base" class="quitar mt-4" style="display:none">
-          Borrar archivos base guardados
-        </button>
-      </section>
-
-      <!-- 03 · MOVIMIENTOS -->
-      <section class="group rounded-lg border border-zinc-200 border-l-[3px] border-l-zinc-200 bg-white p-6 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:border-l-neon hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-within:border-l-neon focus-within:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-        <div class="flex items-baseline gap-3">
-          <span class="inline-flex h-5 w-6 items-center justify-center rounded-[3px] bg-zinc-100 text-[10px] font-semibold text-zinc-500 transition-colors duration-300 group-hover:bg-neon group-hover:text-tinta group-focus-within:bg-neon group-focus-within:text-tinta">03</span>
-          <h2 class="premium-heading text-[15px] font-medium text-tinta">Movimientos del mes</h2>
-        </div>
-        <p class="mt-1.5 max-w-xl text-[13px] leading-relaxed text-zinc-500">
-          Los Excel de la zona elegida. Con la carpeta de OneDrive conectada se leen
-          solos, sin descargar nada. También puedes soltar archivos sueltos o un .zip.
-        </p>
-
-        <!-- Carpeta de OneDrive conectada: los archivos se leen directo del PC -->
-        <div id="bloque-carpeta" class="mt-5">
-          <div class="botones">
-            <button id="btn-conectar" type="button" class="btn secundario">Conectar carpeta de OneDrive</button>
-            <button id="btn-revisar-carpeta" type="button" class="btn secundario" style="display:none">Revisar archivos</button>
-            <button id="btn-conectar-giri" type="button" class="btn secundario" style="display:none">Conectar carpeta GIRI</button>
-            <button id="btn-desconectar" type="button" class="quitar" style="display:none">Desconectar</button>
-          </div>
-          <p id="estado-carpeta"></p>
-          <ul id="lista-carpeta"></ul>
-        </div>
-
-        <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <label for="periodo" class="text-[13px] font-medium text-tinta">Mes a consolidar</label>
-          <input type="month" id="periodo"
-                 class="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-[13px] text-tinta transition-colors focus:border-neon focus:outline-none" />
-          <span class="text-[12px] text-zinc-400">
-            Nombra el archivo y define qué filas se entregan aparte para pegar en la base.
-          </span>
-        </div>
-
-        <label id="dropzone" for="input-archivos"
-               class="dropzone mt-5 block cursor-pointer rounded-md border border-dashed border-zinc-300 px-6 py-12 text-center">
-          <span class="text-[13px] font-medium text-tinta">Arrastra los archivos aquí</span>
-          <span class="mt-0.5 block text-[12px] text-zinc-400">
-            o haz clic para elegirlos · .xlsx o .zip · si un archivo también está en la
-            carpeta conectada, se usa el que arrastraste
-          </span>
-        </label>
-        <input type="file" id="input-archivos" multiple accept=".xlsx,.zip" />
-
-        <ul id="lista-archivos" class="mt-4"></ul>
-      </section>
-
-      <!-- 04 · PROCESAR -->
-      <section class="group rounded-lg border border-zinc-200 border-l-[3px] border-l-zinc-200 bg-white p-6 transition-all duration-300 ease-in-out hover:-translate-y-0.5 hover:border-l-neon hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] focus-within:border-l-neon focus-within:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-        <div class="flex items-baseline gap-3">
-          <span class="inline-flex h-5 w-6 items-center justify-center rounded-[3px] bg-zinc-100 text-[10px] font-semibold text-zinc-500 transition-colors duration-300 group-hover:bg-neon group-hover:text-tinta group-focus-within:bg-neon group-focus-within:text-tinta">04</span>
-          <h2 class="premium-heading text-[15px] font-medium text-tinta">Procesar</h2>
-        </div>
-        <p class="mt-1.5 max-w-xl text-[13px] leading-relaxed text-zinc-500">
-          El consolidado se genera dentro de este navegador y queda disponible para descargar.
-        </p>
-
-        <button id="btn-procesar" class="btn mt-5" disabled>Procesar consolidado</button>
-
-        <div id="resultado" class="mt-8 border-t border-zinc-200 pt-7">
-          <p id="resumen"
-             class="rounded-r-md border-l-[3px] border-neon bg-zinc-50 px-4 py-3 text-[13px] leading-relaxed text-zinc-700"></p>
-
-          <div id="alertas" class="mt-6"></div>
-
-          <div class="mt-7 overflow-hidden rounded-md border border-zinc-200">
-            <table id="tabla-fuentes">
-              <thead>
-                <tr>
-                  <th><span class="orden">Archivo<svg width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1v9M1.5 7.5l3 3 3-3"/></svg></span></th>
-                  <th><span class="orden">Hojas<svg width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1v9M1.5 7.5l3 3 3-3"/></svg></span></th>
-                  <th><span class="orden">Filas<svg width="9" height="11" viewBox="0 0 9 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1v9M1.5 7.5l3 3 3-3"/></svg></span></th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-
-          <div id="descargas" class="mt-7 flex flex-wrap gap-2.5"></div>
-
-          <pre id="registro" class="oculto"></pre>
-        </div>
-      </section>
+    <div class="tarjeta" data-campo="fecha">
+      <label class="titulo" for="in-fecha"></label><p class="ayuda"></p>
+      <input id="in-fecha" type="date">
+      <div class="msg-falta">Indica la fecha.</div>
     </div>
 
-    <!-- ---------------- COLUMNA TÉCNICA (soporte) ---------------- -->
-    <!-- Bento integrado: sin bordes propios. El ritmo lo dan el aire y las
-         sangrías escalonadas, no una caja alrededor de cada bloque. -->
-    <aside class="lg:sticky lg:top-24">
-      <div class="space-y-8">
+    <div class="tarjeta" data-campo="sucursal">
+      <label class="titulo"></label><p class="ayuda"></p>
+      <div class="botones-op" id="op-sucursal"></div>
+      <div class="msg-falta">Elige la sucursal.</div>
+    </div>
 
-        <div class="group/b transition-all duration-300 hover:translate-x-0.5">
-          <p class="flex items-center gap-2 text-[10px] font-medium tracking-[0.18em] text-zinc-400">
-            <span class="h-1.5 w-1.5 rounded-[1px] bg-zinc-300 transition-colors duration-300 group-hover/b:bg-neon"></span>
-            MOTOR
-          </p>
-          <p class="mt-2.5 text-[13px] leading-relaxed text-zinc-600">
-            Python corriendo dentro del navegador.
-            <span class="mt-1 block text-zinc-400">Pyodide · pandas · openpyxl</span>
-          </p>
-        </div>
-
-        <div class="group/b transition-all duration-300 hover:translate-x-0.5">
-          <p class="flex items-center gap-2 text-[10px] font-medium tracking-[0.18em] text-zinc-400">
-            <span class="h-1.5 w-1.5 rounded-[1px] bg-zinc-300 transition-colors duration-300 group-hover/b:bg-neon"></span>
-            FLUJO
-          </p>
-          <ol class="mt-3 space-y-3.5 text-[13px] text-zinc-600">
-            <li class="flex items-baseline gap-3">
-              <span class="text-[11px] tabular-nums text-zinc-400">01</span>
-              <span>
-                Control de calidad
-                <span class="mt-0.5 block text-[12px] leading-relaxed text-zinc-400">
-                  Busca errores en los archivos antes de consolidar.
-                </span>
-              </span>
-            </li>
-            <li class="flex items-baseline gap-3">
-              <span class="text-[11px] tabular-nums text-zinc-400">02</span>
-              <span>
-                Consolidación
-                <span class="mt-0.5 block text-[12px] leading-relaxed text-zinc-400">
-                  Junta las fuentes y aplica las reglas de la zona.
-                </span>
-              </span>
-            </li>
-            <li class="flex items-baseline gap-3">
-              <span class="text-[11px] tabular-nums text-zinc-400">03</span>
-              <span>
-                Revisión
-                <span class="mt-0.5 block text-[12px] leading-relaxed text-zinc-400">
-                  Vuelve a revisar el resultado ya generado.
-                </span>
-              </span>
-            </li>
-          </ol>
-        </div>
+    <div class="tarjeta" data-campo="cliente">
+      <label class="titulo" for="in-cliente"></label><p class="ayuda"></p>
+      <div id="cliente-elegido" class="elegido oculto"></div>
+      <button type="button" id="btn-cambiar-cliente" class="link oculto">Cambiar cliente</button>
+      <div id="cliente-buscador">
+        <input id="in-cliente" type="search" placeholder="Escribe para filtrar" autocomplete="off">
+        <div id="lista-clientes" class="lista"></div>
       </div>
-    </aside>
+      <div class="msg-falta">Elige el cliente.</div>
+    </div>
 
+    <div class="tarjeta" data-campo="camion">
+      <label class="titulo" for="in-camion"></label><p class="ayuda"></p>
+      <select id="in-camion"></select>
+      <input id="in-camion-otro" type="text" class="oculto" placeholder="Escribe la patente" style="margin-top:8px" autocapitalize="characters">
+      <div class="msg-falta">Elige el camión.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="conductor">
+      <label class="titulo" for="in-conductor"></label><p class="ayuda"></p>
+      <select id="in-conductor"></select>
+      <input id="in-conductor-otro" type="text" class="oculto" placeholder="Escribe tu nombre" style="margin-top:8px" autocapitalize="characters">
+      <div class="msg-falta">Elige el conductor.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="guia">
+      <label class="titulo" for="in-guia"></label><p class="ayuda"></p>
+      <input id="in-guia" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+      <div class="msg-falta">Escribe el N° de guía, solo con números.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="ticket">
+      <label class="titulo" for="in-ticket"></label><p class="ayuda"></p>
+      <input id="in-ticket" type="text" inputmode="numeric" autocomplete="off">
+      <div class="msg-falta">Completa este dato.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="peso">
+      <label class="titulo" for="in-peso"></label><p class="ayuda"></p>
+      <div class="fila">
+        <input id="in-peso" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej: 1370">
+        <span class="unidad-fija">Kg</span>
+      </div>
+      <div class="msg-falta">Escribe el peso neto (un número mayor que 0).</div>
+    </div>
+
+    <div class="tarjeta" data-campo="destino">
+      <label class="titulo"></label><p class="ayuda"></p>
+      <div class="botones-op" id="op-destino"></div>
+      <div class="msg-falta">Elige el destino.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="tipo">
+      <label class="titulo" for="in-tipo"></label><p class="ayuda"></p>
+      <select id="in-tipo"></select>
+      <div class="msg-falta">Elige el tipo de residuo.</div>
+    </div>
+
+    <div class="tarjeta" data-campo="observaciones">
+      <label class="titulo" for="in-observaciones"></label><p class="ayuda"></p>
+      <textarea id="in-observaciones" maxlength="200"></textarea>
+      <div class="msg-falta">Completa este dato.</div>
+    </div>
+
+    <div id="error-form" class="aviso error oculto"></div>
+  </form>
+
+  <!-- Enviado -->
+  <div id="p-ok" class="oculto pantalla-centro">
+    <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Registro enviado</h2>
+    <p id="ok-detalle"></p>
+    <div style="margin-top:20px"><button class="btn" id="btn-otro">Registrar otro servicio</button></div>
+  </div>
+
+  <!-- Guardado sin señal -->
+  <div id="p-guardado" class="oculto pantalla-centro">
+    <div class="check espera"><svg viewBox="0 0 24 24" fill="none" stroke="#031716" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.7 16a5 5 0 0 1 6.6 0"/><circle cx="12" cy="19.3" r="1" fill="#031716"/></svg></div>
+    <h2>Guardado en el celular</h2>
+    <p>No hay conexión. El registro quedó guardado en este celular y se enviará solo cuando vuelva la señal (o al abrir el formulario de nuevo).</p>
+    <div style="margin-top:20px"><button class="btn" id="btn-otro-2">Registrar otro servicio</button></div>
+  </div>
+</main>
+
+<footer><div class="dentro">Ambipar - Inteligencia Circular LATAM - Sistema de trazabilidad</div></footer>
+
+<div class="barra oculto" id="barra"><div class="dentro"><button class="btn" id="btn-revisar">Revisar y enviar</button></div></div>
+
+<div id="modal" class="modal-fondo oculto">
+  <div class="modal">
+    <h2>Revisa antes de enviar</h2>
+    <table class="resumen" id="tabla-resumen"></table>
+    <div id="aviso-peso" class="aviso info oculto"></div>
+    <div class="fila">
+      <button class="btn sec" id="btn-corregir">Corregir</button>
+      <button class="btn" id="btn-enviar">Enviar</button>
+    </div>
   </div>
 </div>
 
-<footer class="border-t border-zinc-200 bg-white">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-6 text-[12px] text-zinc-400">
-    <span>Ambipar · Inteligencia Circular LATAM · Sistema de Trazabilidad</span>
-  </div>
-</footer>
-
-<!-- Pyodide ya no se carga acá: lo hace worker.js, en su propio hilo. -->
-<!-- app.js se pide siempre con una marca distinta para que el navegador no
-     use una copia vieja guardada en caché. Son 24 KB: no se nota, y evita que
-     la operadora quede corriendo una versión anterior sin darse cuenta. -->
 <script>
-  (function () {
-    var s = document.createElement("script");
-    s.src = "app.js?v=" + Date.now();
-    document.body.appendChild(s);
+/* =========================================================================
+   Servicios Diarios — pantalla del conductor
+   Habla con Codigo.gs a través de google.script.run. Lo que el conductor
+   eligió la última vez (sucursal, conductor, camión) queda en el celular.
+   Si no hay señal, el registro se guarda en el celular y se reintenta.
+   ========================================================================= */
+var S = { cfg: null, clave: '', cliente: null, tipo: null, destino: '', sucursal: '', enviando: false };
+var $ = function (id) { return document.getElementById(id); };
+
+function guardado(k, v) {
+  try {
+    if (v === undefined) { var x = localStorage.getItem('sd_' + k); return x === null ? null : JSON.parse(x); }
+    if (v === null) localStorage.removeItem('sd_' + k); else localStorage.setItem('sd_' + k, JSON.stringify(v));
+  } catch (e) { return null; }
+  return null;
+}
+
+/* Link del Apps Script (el que termina en /exec). Se usa cuando este formulario está
+   publicado en GitHub Pages. Dentro de Google (link /exec) no hace falta: usa google.script.run. */
+var URL_API = 'https://script.google.com/macros/s/AKfycbxhNclYfQo6GY7r2cxsqexh208JDGBHsC_D0ktjt255P6gN9mKmHSaHpINIiVdrYbQhzw/exec';
+
+function llamar(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      r[fn].apply(r, args);
+    });
+  }
+  if (!/^https?:|^\//.test(URL_API)) {
+    return Promise.reject(new Error('Falta configurar URL_API en el formulario (el link /exec del Apps Script).'));
+  }
+  // Texto plano: así el navegador no pide permiso previo (CORS) a Google
+  return fetch(URL_API, { method: 'POST', body: JSON.stringify({ accion: fn, args: args }) })
+    .catch(function () { throw new Error('Sin conexión a internet. Revisa la señal.'); })
+    .then(function (r) {
+      if (!r.ok) throw new Error('Sin conexión con la planilla (HTTP ' + r.status + ')');
+      return r.json();
+    })
+    .then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'Error en la planilla');
+      return res.resultado;
+    });
+}
+
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase()
+    .replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function coincide(texto, consulta) {
+  var t = norm(texto), p = norm(consulta).split(' ').filter(Boolean);
+  return p.every(function (x) { return t.indexOf(x) >= 0; });
+}
+
+function enSucursal(valor, suc) {
+  var t = norm(valor);
+  if (!t || t === 'TODAS') return true;
+  return String(valor).split(/[,;]/).some(function (s) { return norm(s) === norm(suc); });
+}
+
+function mensajeError(e) {
+  var m = (e && e.message) ? e.message : String(e || '');
+  return m.replace(/^Error:\s*/, '').replace(/^VALIDACION:\s*/, '');
+}
+function esValidacion(e) { return /VALIDACION:/.test((e && e.message) || String(e || '')); }
+
+function hoy() {
+  var d = new Date();
+  return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+}
+
+function nuevoId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+function mostrar(id) {
+  ['p-cargando', 'p-clave', 'p-form', 'p-ok', 'p-guardado'].forEach(function (p) {
+    $(p).classList.toggle('oculto', p !== id);
+  });
+  $('barra').classList.toggle('oculto', id !== 'p-form');
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- Arranque ---------------- */
+function arrancar() {
+  S.clave = guardado('clave') || '';
+  mostrar('p-cargando');
+  llamar('iniciar', S.clave).then(function (cfg) {
+    if (cfg.pideClave && (cfg.error || !S.clave)) {
+      $('clave-error').textContent = cfg.error || '';
+      $('clave-error').classList.toggle('oculto', !cfg.error);
+      mostrar('p-clave');
+      return;
+    }
+    S.cfg = cfg;
+    armarFormulario();
+    mostrar('p-form');
+    enviarPendientes();
+  }).catch(function (e) {
+    $('p-cargando').innerHTML = '<div class="aviso error">No se pudo abrir el formulario: ' +
+      escapar(mensajeError(e)) + '</div><button class="btn" onclick="arrancar()">Reintentar</button>';
+  });
+}
+
+$('btn-clave').onclick = function () {
+  S.clave = $('in-clave').value.trim();
+  guardado('clave', S.clave);
+  arrancar();
+};
+
+/* ---------------- Armar el formulario (preguntas fijas) ---------------- */
+function campo(id) {
+  return (S.cfg.campos || []).filter(function (c) { return c.id === id; })[0] || { mostrar: false };
+}
+
+function armarFormulario() {
+  var cfg = S.cfg;
+  $('titulo').textContent = cfg.nombre;
+  document.title = cfg.nombre;
+
+  document.querySelectorAll('[data-campo]').forEach(function (t) {
+    var c = campo(t.getAttribute('data-campo'));
+    t.classList.toggle('oculto', !c.mostrar);
+    var l = t.querySelector('label.titulo');
+    l.innerHTML = escapar(c.etiqueta || '') + (c.obligatorio ? '<span class="ob">*</span>' : '');
+    var a = t.querySelector('.ayuda');
+    a.textContent = c.ayuda || '';
+    a.classList.toggle('oculto', !c.ayuda);
+  });
+
+  // Sucursal (botones)
+  var cont = $('op-sucursal');
+  cont.innerHTML = '';
+  cfg.sucursales.forEach(function (s) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'op'; b.textContent = s;
+    b.onclick = function () { elegirSucursal(s); };
+    cont.appendChild(b);
+  });
+  var previa = guardado('sucursal');
+  var suc = cfg.sucursales.indexOf(previa) >= 0 ? previa : (cfg.sucursales.length === 1 ? cfg.sucursales[0] : '');
+
+  $('in-fecha').value = hoy();
+  $('in-fecha').max = hoy();
+
+
+  elegirSucursal(suc, true);
+}
+
+function elegirSucursal(s, inicial) {
+  S.sucursal = s;
+  if (s) guardado('sucursal', s);
+  document.querySelectorAll('#op-sucursal .op').forEach(function (b) { b.classList.toggle('sel', b.textContent === s); });
+  $('subtitulo').textContent = 'Servicios Diarios' + (s ? ' - ' + s : '');
+
+  // Conductores y camiones de la sucursal (+ "Otro")
+  var conductores = S.cfg.conductores.filter(function (c) { return enSucursal(c.s, s); });
+  $('in-conductor').innerHTML = '<option value="">— Elige —</option>' + conductores.map(function (c) {
+    return '<option>' + escapar(c.nombre) + '</option>';
+  }).join('') + '<option value="__otro">Otro (no está en la lista)</option>';
+  var camiones = S.cfg.camiones.filter(function (c) { return enSucursal(c.s, s); });
+  $('in-camion').innerHTML = '<option value="">— Elige —</option>' + camiones.map(function (c) {
+    var extra = [c.tipo, c.codigo].filter(Boolean).join(' · ');
+    return '<option value="' + escapar(c.patente) + '">' + escapar(c.patente) + (extra ? ' — ' + escapar(extra) : '') + '</option>';
+  }).join('') + '<option value="__otro">Otro (no está en la lista)</option>';
+
+  var pc = guardado('conductor_' + s), pk = guardado('camion_' + s);
+  if (pc && conductores.some(function (c) { return c.nombre === pc; })) $('in-conductor').value = pc;
+  if (pk && camiones.some(function (c) { return c.patente === pk; })) $('in-camion').value = pk;
+  cambioOtro('conductor'); cambioOtro('camion');
+
+  // Destinos
+  var dest = $('op-destino');
+  dest.innerHTML = '';
+  S.cfg.destinos.filter(function (d) { return enSucursal(d.s, s); }).forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'op';
+    b.innerHTML = escapar(d.destino) + (d.comuna ? '<small>' + escapar(d.comuna) + '</small>' : '');
+    b.onclick = function () { S.destino = d.destino; marcarDestino(); limpiarFalta('destino'); };
+    b.setAttribute('data-destino', d.destino);
+    dest.appendChild(b);
+  });
+  if (!S.cfg.destinos.some(function (d) { return d.destino === S.destino && enSucursal(d.s, s); })) S.destino = '';
+  marcarDestino();
+
+  if (!inicial) { quitarCliente(); limpiarFalta('sucursal'); }
+  pintarClientes();
+  pintarTiposRecientes();
+}
+
+function marcarDestino() {
+  document.querySelectorAll('#op-destino .op').forEach(function (b) {
+    b.classList.toggle('sel', b.getAttribute('data-destino') === S.destino);
+  });
+}
+
+function cambioOtro(cual) {
+  var otro = $('in-' + cual).value === '__otro';
+  $('in-' + cual + '-otro').classList.toggle('oculto', !otro);
+  if (!otro && S.sucursal && $('in-' + cual).value) guardado(cual + '_' + S.sucursal, $('in-' + cual).value);
+}
+$('in-conductor').onchange = function () { cambioOtro('conductor'); limpiarFalta('conductor'); };
+$('in-camion').onchange = function () { cambioOtro('camion'); limpiarFalta('camion'); };
+
+/* ---------------- Cliente ---------------- */
+function clientesSucursal() {
+  return (S.cfg.clientes || []).filter(function (c) { return enSucursal(c.s, S.sucursal); });
+}
+
+function itemCliente(c, reciente) {
+  var b = document.createElement('button');
+  b.type = 'button'; b.className = 'item' + (reciente ? ' reciente' : '');
+  b.innerHTML = '<b>' + escapar(c.nombre) + '</b>' + (reciente ? '<span>Usado hace poco</span>' : '');
+  b.onclick = function () { elegirCliente(c); };
+  return b;
+}
+
+function pintarClientes() {
+  var cont = $('lista-clientes'), q = $('in-cliente').value;
+  cont.innerHTML = '';
+  if (!S.sucursal) { cont.innerHTML = '<div class="vacio">Primero elige la sucursal.</div>'; return; }
+  var todos = clientesSucursal(), porClave = {};
+  todos.forEach(function (c) { porClave[c.k] = c; });
+  // Los recientes primero (solo si siguen en la lista del jefe)
+  var vistos = {};
+  (guardado('clientes_' + S.sucursal) || []).forEach(function (r) {
+    var c = r && porClave[r.k];
+    if (c && !vistos[c.k] && (!q || coincide(c.nombre, q))) { vistos[c.k] = 1; cont.appendChild(itemCliente(c, true)); }
+  });
+  todos.filter(function (c) { return !vistos[c.k] && (!q || coincide(c.nombre, q)); })
+    .forEach(function (c) { cont.appendChild(itemCliente(c, false)); });
+  if (!cont.children.length) {
+    cont.innerHTML = '<div class="vacio">' + (q ? 'No hay clientes de ' + escapar(S.sucursal) + ' con "' + escapar(q) + '". Si falta un cliente, avísale al jefe de la BO.' : 'No hay clientes cargados para esta sucursal.') + '</div>';
+  }
+}
+$('in-cliente').oninput = pintarClientes;
+
+function elegirCliente(c) {
+  S.cliente = c;
+  $('cliente-elegido').innerHTML = '<b>' + escapar(c.nombre) + '</b>';
+  $('cliente-elegido').classList.remove('oculto');
+  $('btn-cambiar-cliente').classList.remove('oculto');
+  $('cliente-buscador').classList.add('oculto');
+  limpiarFalta('cliente');
+}
+function quitarCliente() {
+  S.cliente = null;
+  $('cliente-elegido').classList.add('oculto');
+  $('btn-cambiar-cliente').classList.add('oculto');
+  $('cliente-buscador').classList.remove('oculto');
+  $('in-cliente').value = '';
+}
+$('btn-cambiar-cliente').onclick = function () { quitarCliente(); pintarClientes(); $('in-cliente').focus(); };
+
+/* ---------------- Tipo de residuo: lista desplegable con los tipos activos ---------------- */
+function pintarTipos() {
+  var sel = $('in-tipo'), actual = S.tipo ? S.tipo.tipo : '';
+  sel.innerHTML = '<option value="">Elige el tipo de residuo</option>' + S.cfg.tipos.map(function (t) {
+    return '<option value="' + escapar(t.tipo) + '">' + escapar(t.tipo) + '</option>';
+  }).join('');
+  sel.value = actual;
+}
+function pintarTiposRecientes() { pintarTipos(); }
+$('in-tipo').onchange = function () {
+  var v = this.value;
+  S.tipo = S.cfg.tipos.filter(function (t) { return t.tipo === v; })[0] || null;
+  if (S.tipo) limpiarFalta('tipo');
+};
+function elegirTipo(t) { S.tipo = t; $('in-tipo').value = t.tipo; limpiarFalta('tipo'); }
+function quitarTipo() { S.tipo = null; $('in-tipo').value = ''; }
+
+/* ---------------- Validar, revisar y enviar ---------------- */
+function valorCampo(id) {
+  switch (id) {
+    case 'sucursal': return S.sucursal;
+    case 'fecha': return $('in-fecha').value;
+    case 'conductor': return $('in-conductor').value === '__otro' ? $('in-conductor-otro').value.trim() : $('in-conductor').value;
+    case 'camion': return $('in-camion').value === '__otro' ? $('in-camion-otro').value.trim() : $('in-camion').value;
+    case 'cliente': return S.cliente ? S.cliente.k : '';
+    case 'tipo': return S.tipo ? S.tipo.tipo : '';
+    case 'destino': return S.destino;
+    default: var el = $('in-' + id); return el ? el.value.trim() : '';
+  }
+}
+
+function leerPeso(v) {
+  var t = String(v || '').replace(/\s/g, '');
+  if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+  return Number(t);
+}
+
+function limpiarFalta(id) {
+  var t = document.querySelector('[data-campo="' + id + '"]');
+  if (t) t.classList.remove('falta');
+}
+
+function validar() {
+  var primero = null;
+  S.cfg.campos.forEach(function (c) {
+    var t = document.querySelector('[data-campo="' + c.id + '"]');
+    if (!t) return;
+    var v = valorCampo(c.id);
+    var mal = c.mostrar && c.obligatorio && !v;
+    if (c.id === 'peso' && v && !(leerPeso(v) > 0)) mal = true;
+    if (c.id === 'fecha' && v && v > hoy()) mal = true;
+    if (c.id === 'guia' && v && !/^\d+$/.test(v)) mal = true;
+    t.classList.toggle('falta', !!mal);
+    if (mal && !primero) primero = t;
+  });
+  if (primero) primero.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return !primero;
+}
+
+function datosFormulario() {
+  var d = { idEnvio: nuevoId() };
+  S.cfg.campos.forEach(function (c) { if (c.mostrar) d[c.id] = valorCampo(c.id); });
+  d.sucursal = S.sucursal;
+  return d;
+}
+
+var envioActual = null;
+
+$('btn-revisar').onclick = function () {
+  $('error-form').classList.add('oculto');
+  if (!validar()) return;
+  envioActual = datosFormulario();
+  var filas = [
+    ['Fecha', $('in-fecha').value.split('-').reverse().join('-')], ['Sucursal', S.sucursal],
+    ['Cliente', S.cliente ? S.cliente.nombre : ''],
+    ['Camión', envioActual.camion], ['Conductor', envioActual.conductor],
+    ['N° Guía', envioActual.guia], ['Ticket', envioActual.ticket],
+    ['Peso neto', envioActual.peso ? envioActual.peso + ' Kg' : ''],
+    ['Destino', S.destino], ['Tipo', S.tipo ? S.tipo.tipo : ''], ['Observaciones', envioActual.observaciones],
+  ];
+  $('tabla-resumen').innerHTML = filas.filter(function (f) { return f[1]; }).map(function (f) {
+    return '<tr><td>' + escapar(f[0]) + '</td><td><b>' + escapar(f[1]) + '</b></td></tr>';
+  }).join('');
+  var max = S.cfg.pesoMaximo, p = leerPeso(envioActual.peso);
+  $('aviso-peso').classList.toggle('oculto', !(max && p > max));
+  $('aviso-peso').textContent = 'Ojo: el peso (' + envioActual.peso + ') es mayor de lo normal. Revisa que esté bien antes de enviar.';
+  $('modal').classList.remove('oculto');
+};
+$('btn-corregir').onclick = function () { $('modal').classList.add('oculto'); };
+
+$('btn-enviar').onclick = function () {
+  if (S.enviando || !envioActual) return;
+  S.enviando = true;
+  var btn = $('btn-enviar');
+  btn.disabled = true; btn.innerHTML = '<span class="cargando"></span>Enviando…';
+  var d = envioActual;
+  agregarPendiente(d);   // primero queda en el celular; si llega, se borra
+  llamar('guardarRegistro', d, S.clave).then(function (r) {
+    quitarPendiente(d.idEnvio);
+    recordarElecciones();
+    $('modal').classList.add('oculto');
+    $('ok-detalle').textContent = 'N° ' + r.id + ' · ' + (S.cliente ? S.cliente.nombre : '') +
+      ' · ' + d.peso + ' Kg';
+    mostrar('p-ok');
+  }).catch(function (e) {
+    $('modal').classList.add('oculto');
+    if (esValidacion(e)) {
+      // El servidor rechazó el dato: no sirve reintentarlo, hay que corregir
+      quitarPendiente(d.idEnvio);
+      $('error-form').textContent = mensajeError(e);
+      $('error-form').classList.remove('oculto');
+      $('error-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      recordarElecciones();
+      mostrar('p-guardado');
+    }
+  }).then(function () {
+    S.enviando = false; btn.disabled = false; btn.textContent = 'Enviar';
+  });
+};
+
+function recordarElecciones() {
+  if (S.cliente) {
+    var lista = (guardado('clientes_' + S.sucursal) || []).filter(function (c) { return c.k !== S.cliente.k; });
+    lista.unshift(S.cliente);
+    guardado('clientes_' + S.sucursal, lista.slice(0, 5));
+  }
+  if (S.tipo) {
+    var tipos = (guardado('tipos_' + S.sucursal) || []).filter(function (t) { return t !== S.tipo.tipo; });
+    tipos.unshift(S.tipo.tipo);
+    guardado('tipos_' + S.sucursal, tipos.slice(0, 6));
+  }
+}
+
+function nuevoRegistro() {
+  // Se mantienen sucursal, fecha, conductor, camión y destino: suelen repetirse
+  quitarCliente(); quitarTipo();
+  ['in-guia', 'in-ticket', 'in-peso', 'in-observaciones'].forEach(function (id) { $(id).value = ''; });
+  document.querySelectorAll('.tarjeta.falta').forEach(function (t) { t.classList.remove('falta'); });
+  $('error-form').classList.add('oculto');
+  pintarClientes(); pintarTiposRecientes();
+  mostrar('p-form');
+  pintarPendientes();
+}
+$('btn-otro').onclick = nuevoRegistro;
+$('btn-otro-2').onclick = nuevoRegistro;
+
+/* ---------------- Registros guardados sin señal ---------------- */
+function pendientes() { return guardado('pendientes') || []; }
+function agregarPendiente(d) {
+  var l = pendientes().filter(function (x) { return x.idEnvio !== d.idEnvio; });
+  l.push(d);
+  guardado('pendientes', l);
+  pintarPendientes();
+}
+function quitarPendiente(id) {
+  guardado('pendientes', pendientes().filter(function (x) { return x.idEnvio !== id; }));
+  pintarPendientes();
+}
+function pintarPendientes() {
+  var n = pendientes().length;
+  var a = $('aviso-pendientes');
+  a.classList.toggle('oculto', !n);
+  a.innerHTML = n ? (n + ' registro(s) guardados en el celular esperando señal. ' +
+    '<button type="button" class="link" onclick="enviarPendientes()">Enviar ahora</button>') : '';
+}
+var enviandoPendientes = false;
+function enviarPendientes() {
+  pintarPendientes();
+  if (enviandoPendientes || !pendientes().length) return;
+  enviandoPendientes = true;
+  var cola = pendientes().slice();
+  (function siguiente() {
+    var d = cola.shift();
+    if (!d) { enviandoPendientes = false; pintarPendientes(); return; }
+    llamar('guardarRegistro', d, S.clave).then(function () {
+      quitarPendiente(d.idEnvio); siguiente();
+    }).catch(function (e) {
+      if (esValidacion(e)) {
+        // No va a entrar nunca: se avisa y se saca de la cola
+        quitarPendiente(d.idEnvio);
+        alert('Un registro guardado sin señal no se pudo enviar: ' + mensajeError(e) + '\nVuelve a ingresarlo.');
+        siguiente();
+      } else {
+        enviandoPendientes = false; pintarPendientes();   // sigue sin señal
+      }
+    });
   })();
+}
+window.addEventListener('online', enviarPendientes);
+
+function escapar(s) {
+  return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+arrancar();
 </script>
 </body>
 </html>
