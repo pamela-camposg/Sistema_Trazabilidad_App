@@ -63,7 +63,8 @@ NOMBRES_ARCHIVO = {
     # también calza. Talca, Rancagua y Curicó vienen en UN archivo (una hoja c/u).
     "bo_concepcion":   ["BBDD BO CONCEPCIÓN.xlsx"],
     "bo_talca_curico_rancagua": ["BBDD BO TALCA CURICO RANCAGUA.xlsx"],
-    "temuco":         ["BBDD TEMUCO.xlsx"],
+    # Temuco y Osorno: un archivo, una hoja cada una. Se acepta el nombre anterior.
+    "temuco":         ["BBDD TEMUCO OSORNO.xlsx", "BBDD TEMUCO.xlsx"],
     "bo_chiloe":       ["BBDD BO CHILOÉ.xlsx", "BBDD BO CHILOE.xlsx"],
     "homologacion":    ["HOMOLOGACION.xlsx"],
     "destinatarios":   ["BBDD_DESTINATARIO.xlsx", "BBDD DESTINATARIO.xlsx"],
@@ -128,7 +129,7 @@ def rutas_desde_config(base=None):
         "bo_chillan":      zona / "BBDD BO CHILLÁN.xlsx",
         "bo_concepcion":   zona / "BBDD BO CONCEPCIÓN.xlsx",
         "bo_talca_curico_rancagua": zona / "BBDD BO TALCA CURICO RANCAGUA.xlsx",
-        "temuco":         zona / "BBDD TEMUCO.xlsx",
+        "temuco":         zona / ("BBDD TEMUCO OSORNO.xlsx" if (zona / "BBDD TEMUCO OSORNO.xlsx").exists() else "BBDD TEMUCO.xlsx"),
         "bo_chiloe":       zona / "BBDD BO CHILOÉ.xlsx",
         "homologacion":    info / "HOMOLOGACION.xlsx",
         "destinatarios":   info / "BBDD_DESTINATARIO.xlsx",
@@ -454,6 +455,16 @@ def cargar_fuentes_control(rutas, p):
     irar_raw          = leer_fuente(rutas["irar"],          "INGRESOS",       p, headers_fallback=(8, 9, 7, 0))
     bo_chillan_raw    = leer_fuente(rutas["bo_chillan"],    "TRASLADOS BO",   p, headers_fallback=(0, 1, 7, 8))
     temuco_raw        = leer_fuente(rutas["temuco"],        "TEMUCO",         p, headers_fallback=(7, 8, 0))
+    try:
+        from openpyxl import load_workbook as _lw
+        _hojas_temuco = _lw(rutas["temuco"], read_only=True).sheetnames
+    except Exception:
+        _hojas_temuco = ["OSORNO"]
+    if "OSORNO" in _hojas_temuco:
+        osorno_raw = leer_fuente(rutas["temuco"], "OSORNO", p, headers_fallback=(7, 8, 0))
+    else:
+        p("  ⚠ El archivo de Temuco no tiene hoja OSORNO — fuente omitida del control")
+        osorno_raw = pd.DataFrame()
     bo_concepcion_raw = leer_fuente(rutas["bo_concepcion"],            "TRASLADOS BO",          p, headers_fallback=(7, 8, 0, 1))
     bo_talca_raw      = leer_fuente(rutas["bo_talca_curico_rancagua"], "TRASLADOS BO TALCA",    p, headers_fallback=(7, 8, 0, 1))
     bo_rancagua_raw   = leer_fuente(rutas["bo_talca_curico_rancagua"], "TRASLADOS BO RANCAGUA", p, headers_fallback=(7, 8, 0, 1))
@@ -511,6 +522,17 @@ def cargar_fuentes_control(rutas, p):
             "Peso neto":     ["Peso neto", "PESO NETO KG", "Peso neto (kg)"],
         }),
         "TEMUCO": preparar_control("TEMUCO", temuco_raw, {
+            "Fecha":         ["Fecha", "FECHA"],
+            "Cliente":       ["Cliente", "CLIENTE"],
+            "RUT":           ["RUT", "RUT CLIENTE"],
+            "Generador":     ["Generador", "GENERADOR"],
+            "Transportista": ["Transportista", "TRANSPORTISTA"],
+            "Destino":       ["Destino", "DESTINO"],
+            "TIPO":          ["TIPO", "TIPO RESIDUO"],
+            "Movimiento":    ["Movimiento", "MOVIMIENTO"],
+            "Peso neto":     ["Peso neto", "PESO NETO KG", "Peso neto (kg)"],
+        }),
+        "BO_OSORNO": preparar_control("BO_OSORNO", osorno_raw, {
             "Fecha":         ["Fecha", "FECHA"],
             "Cliente":       ["Cliente", "CLIENTE"],
             "RUT":           ["RUT", "RUT CLIENTE"],
@@ -594,7 +616,11 @@ def controlar(rutas, ruta_salida=None, mostrar=True):
     # Movimientos según regla operacional
     df_all["Movimiento_norm"] = df_all["Movimiento"].apply(lambda x: normalizar_movimiento(x))
     df_all.loc[df_all["ORIGEN"].eq("TEMUCO"),           "Movimiento_norm"] = "Traslado"
-    df_all.loc[df_all["ORIGEN"].eq("IRAR_LOS_ANGELES"), "Movimiento_norm"] = "Traslado"
+    df_all.loc[df_all["ORIGEN"].eq("BO_OSORNO"),        "Movimiento_norm"] = "Traslado"
+    # IRAR Los Ángeles es planta + BO: manda su columna MOVIMIENTO (vacío = Ingreso),
+    # igual que en el consolidador.
+    _irar = df_all["ORIGEN"].eq("IRAR_LOS_ANGELES")
+    df_all.loc[_irar & df_all["Movimiento_norm"].isna(), "Movimiento_norm"] = "Ingreso"
     df_all.loc[df_all["ORIGEN"].eq("BO_TRAPEN"),        "Movimiento_norm"] = "Traslado"
     df_all.loc[df_all["ORIGEN"].eq("BO_CHILOE"),        "Movimiento_norm"] = "Traslado"
     df_all.loc[df_all["ORIGEN"].eq("BO_CHILLAN"),       "Movimiento_norm"] = "Traslado"
@@ -671,9 +697,13 @@ def controlar(rutas, ruta_salida=None, mostrar=True):
     destinos_revisar = df_all.copy()
     necesita_destino_archivo = (
         destinos_revisar["ORIGEN"].isin([
-            "TEMUCO", "IRAR_LOS_ANGELES", "BO_CHILOE",
+            "TEMUCO", "BO_OSORNO", "BO_CHILOE",
             "BO_CONCEPCION", "BO_TALCA", "BO_RANCAGUA", "BO_CURICO",
         ])
+        | (
+            destinos_revisar["ORIGEN"].eq("IRAR_LOS_ANGELES")
+            & destinos_revisar["Movimiento_norm"].eq("Traslado")
+        )
         | (
             destinos_revisar["ORIGEN"].isin(["CORONEL", "BO_TRAPEN", "SAN_JOAQUIN"])
             & destinos_revisar["Movimiento_norm"].eq("Traslado")
