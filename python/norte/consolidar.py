@@ -270,6 +270,13 @@ def rutas_desde_config(base=None):
     rutas = {
         "recynor":        zona / "BBDD RECYNOR.xlsx",
         "bo_iquique":      zona / "BBDD BO IQUIQUE.xlsx",
+        "bo_calama": zona / "BBDD BO CALAMA.xlsx",
+        "bo_antofagasta": zona / "BBDD BO ANTOFAGASTA.xlsx",
+        "bo_copiapo": zona / "BBDD BO COPIAPÓ.xlsx",
+        "bo_vallenar": zona / "BBDD BO VALLENAR.xlsx",
+        "bo_coquimbo": zona / "BBDD BO COQUIMBO.xlsx",
+        "bo_limari": zona / "BBDD BO LIMARÍ.xlsx",
+        "bo_choapa": zona / "BBDD BO CHOAPA.xlsx",
         "irar_arica":      zona / "BBDD IRAR ARICA.xlsx",
         "homologacion":    info / "HOMOLOGACION.xlsx",
         "destinatarios":   info / "BBDD_DESTINATARIO.xlsx",
@@ -730,7 +737,38 @@ def _valor_id(v):
     # Excel entrega los correlativos como float: "45954.0" → "45954"
     if s.endswith(".0") and s[:-2].isdigit():
         s = s[:-2]
+    # Después de quitar el ".0" se vuelve a revisar: "0.0" o "000" también
+    # son "sin dato" y el ID debe quedar N/A.
+    if s.upper() in VALORES_NULOS_ID or (s.isdigit() and int(s) == 0):
+        return None
     return s or None
+
+
+# Contrato: si viene vacío o con un marcador de vacío ("-", "0", "N/A"...),
+# se deja VACÍO en el consolidado. Los números que Excel entrega como decimal
+# (261581.0) quedan enteros. Contratos con letras (por ejemplo "1A") se respetan.
+VALORES_NULOS_CONTRATO = {
+    "", "-", "--", "---", ".", "0", "S/I", "S/C", "N/A", "NA", "NONE", "NAN",
+    "NAT", "SIN CONTRATO", "SIN INFORMACION", "SIN INFORMACIÓN",
+}
+
+
+def limpiar_contrato(v):
+    """Devuelve el contrato limpio, o None si está vacío o es un marcador."""
+    if v is None:
+        return None
+    try:
+        if pd.isna(v):
+            return None
+    except (TypeError, ValueError):
+        pass
+    s = str(v).strip()
+    if s.endswith(".0") and s[:-2].isdigit():
+        s = s[:-2]
+    if s.upper() in VALORES_NULOS_CONTRATO or (s.isdigit() and int(s) == 0):
+        return None
+    # Número de contrato como número (igual que en las planillas fuente).
+    return int(s) if s.isdigit() else s
 
 
 def construir_id(df, p):
@@ -897,11 +935,11 @@ def procesar_recynor(rutas, transportistas, homolog_c, homolog_g, p):
     return out
 
 
-def procesar_bo_iquique(rutas, homolog_c, homolog_g, p):
-    """BO Iquique — base operacional, Región de Tarapacá. Siempre Traslado."""
-    p("\n── BO Iquique — SIEMPRE Traslado (hoja BBDD) ──")
+def _procesar_bo_norte(ruta, hoja, nombre_bo, region_bo, homolog_c, homolog_g, p, headers_fallback):
+    """Base operacional de Norte, siempre Traslado (BO Iquique y BO adicionales)."""
+    p(f"\n── {nombre_bo} — SIEMPRE Traslado (hoja {hoja}) ──")
 
-    df = leer_fuente(rutas["bo_iquique"], "BBDD", p, headers_fallback=(0, 7, 8, 9))
+    df = leer_fuente(ruta, hoja, p, headers_fallback=headers_fallback)
     p(f"  • Filas leídas: {len(df)}")
 
     fecha_col = tomar_columna(df, ["Fecha", "FECHA"])
@@ -913,7 +951,7 @@ def procesar_bo_iquique(rutas, homolog_c, homolog_g, p):
 
     col_cli = buscar_columna(df, ["Cliente", "CLIENTE"], obligatorio=False)
     if col_cli:
-        df = filtrar_cliente_resimple(df, col_cli, "BO Iquique", p)
+        df = filtrar_cliente_resimple(df, col_cli, nombre_bo, p)
 
     out = base_final(len(df))
 
@@ -929,7 +967,7 @@ def procesar_bo_iquique(rutas, homolog_c, homolog_g, p):
     out["Patente de Camión"] = tomar_columna(df, ["Patente de Camión", "PATENTE DE CAMIÓN", "Patente"]).apply(limpiar_texto).values
     out["Ticket de pesaje"]  = tomar_columna(df, ["Ticket de pesaje", "TICKET DE PESAJE"]).apply(limpiar_texto).values
 
-    # BO Iquique no registra guía: el ID sale del ticket de pesaje.
+    # Sin guía: el ID sale del ticket de pesaje.
     out["_guia_cliente"]   = None
     out["_guia_ecofibras"] = None
     out["Peso neto"]         = tomar_columna(df, ["Peso neto [KG]", "Peso neto", "PESO NETO KG", "Peso neto (kg)"]).apply(limpiar_numero).values
@@ -940,16 +978,51 @@ def procesar_bo_iquique(rutas, homolog_c, homolog_g, p):
     out["Comuna Destino"]    = out["Comuna Destino"].fillna(out["Destino"].apply(comuna_por_destino))
     out["TIPO"]              = tomar_columna(df, ["TIPO", "TIPO RESIDUO"]).apply(limpiar_texto).values
     out["Movimiento interempresa"] = "No"
-    out["Región"]            = REGION_BO_IQUIQUE
+    out["Región"]            = region_bo
     out["Destino inferido"]  = "No"
 
-    out = excluir_traslados_a_planta_propia(out, "BO Iquique", p)
+    out = excluir_traslados_a_planta_propia(out, nombre_bo, p)
 
     out = aplicar_homologacion_cliente(out, "Cliente", "RUT", homolog_c)
     out = aplicar_homologacion_generador(out, "Generador", homolog_g)
 
-    p(f"  ✓ BO Iquique final: {len(out)} filas")
+    p(f"  ✓ {nombre_bo} final: {len(out)} filas")
     return out
+
+
+def procesar_bo_iquique(rutas, homolog_c, homolog_g, p):
+    """BO Iquique — base operacional, Región de Tarapacá. Siempre Traslado."""
+    return _procesar_bo_norte(rutas["bo_iquique"], "BBDD", "BO Iquique", REGION_BO_IQUIQUE, homolog_c, homolog_g, p, (0, 7, 8, 9))
+
+
+# ══════════════════════════════════════════════════════════════════
+# BO ADICIONALES (diciembre 2026) — se activan solas
+#
+# Cada una tiene su propio archivo, igual al de BO Talca (hoja "TRASLADOS BO",
+# tabla "Tabla_operacion"). Mientras el archivo se llame
+# "PENDIENTE BBDD BO ....xlsx" el código NO lo lee. Al quitar "PENDIENTE " del
+# nombre, la BO entra sola en la próxima corrida. No hay que tocar el código.
+# ══════════════════════════════════════════════════════════════════
+BO_ADICIONALES_NORTE = {
+    "bo_calama": ("BO Calama", "Región de Antofagasta"),
+    "bo_antofagasta": ("BO Antofagasta", "Región de Antofagasta"),
+    "bo_copiapo": ("BO Copiapó", "Región de Atacama"),
+    "bo_vallenar": ("BO Vallenar", "Región de Atacama"),
+    "bo_coquimbo": ("BO Coquimbo", "Región de Coquimbo"),
+    "bo_limari": ("BO Limarí", "Región de Coquimbo"),
+    "bo_choapa": ("BO Choapa", "Región de Coquimbo"),
+}
+
+
+def procesar_bo_adicional_norte(rutas, clave, homolog_c, homolog_g, p):
+    """BO adicional de Norte (mismo formato que BO Talca: hoja TRASLADOS BO).
+    Devuelve None si el archivo todavía está PENDIENTE o no existe."""
+    nombre_bo, region_bo = BO_ADICIONALES_NORTE[clave]
+    ruta_bo = rutas.get(clave)
+    if not ruta_bo or not Path(ruta_bo).exists():
+        p(f"\n── {nombre_bo} ──\n  • Pendiente: no se lee (archivo con PENDIENTE en el nombre o aún no creado)")
+        return None
+    return _procesar_bo_norte(ruta_bo, "TRASLADOS BO", nombre_bo, region_bo, homolog_c, homolog_g, p, (7, 8, 0, 1))
 
 
 def procesar_irar_arica(rutas, transportistas, homolog_c, homolog_g, p):
@@ -1223,12 +1296,18 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
 
     df_recynor    = procesar_recynor(rutas, transportistas, homolog_c, homolog_g, p)
     df_bo_iquique = procesar_bo_iquique(rutas, homolog_c, homolog_g, p)
+    bo_adicionales = {}
+    for _clave_bo, (_nombre_bo, _region_bo) in BO_ADICIONALES_NORTE.items():
+        _df_bo = procesar_bo_adicional_norte(rutas, _clave_bo, homolog_c, homolog_g, p)
+        if _df_bo is not None:
+            bo_adicionales[_nombre_bo.upper().replace(" ", "_")] = _df_bo
     df_irar_arica = procesar_irar_arica(rutas, transportistas, homolog_c, homolog_g, p)
 
     fuentes = {
         "RECYNOR":    df_recynor,
         "BO_IQUIQUE": df_bo_iquique,
         "IRAR_ARICA": df_irar_arica,
+        **bo_adicionales,
     }
 
     p("\n── Combinando fuentes Zona Norte ──")
@@ -1273,6 +1352,12 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
     df = limpiar_filas_invalidas(df, p)
 
     df = construir_id(df, p)
+    _n_ctr = df["Contrato"].notna().sum() if "Contrato" in df.columns else 0
+    if "Contrato" in df.columns:
+        df["Contrato"] = df["Contrato"].map(limpiar_contrato)
+        _vacios = int(df["Contrato"].isna().sum())
+        p(f"  • Contrato: {_vacios} filas sin contrato quedan vacías "
+           f"({int(_n_ctr) - int(df['Contrato'].notna().sum())} tenían un marcador como '-' o '0')")
 
     for col in COLUMNAS_FINALES:
         if col not in df.columns:
@@ -1307,6 +1392,9 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
                 for _col in ("ID", "Origen ID"):
                     if _col in df_existente.columns:
                         df_existente[_col] = df_existente[_col].fillna("N/A")
+                # Contratos con marcador ("-", "0") en filas anteriores: también quedan vacíos.
+                if "Contrato" in df_existente.columns:
+                    df_existente["Contrato"] = df_existente["Contrato"].map(limpiar_contrato)
                 p(f"  Trazabilidad NORTE existente: {len(df_existente)} filas")
             else:
                 df_existente = pd.DataFrame(columns=COLUMNAS_FINALES)
