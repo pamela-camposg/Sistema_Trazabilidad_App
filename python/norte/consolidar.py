@@ -9,10 +9,9 @@ línea por línea.
 
 Diferencias reales respecto de Sur (no son errores, están documentadas en el
 script original):
-    - PLANTAS_PROPIAS_ACTIVAS SÍ se usa en Norte (a diferencia de RM, donde
-      la constante existe pero no participa en ningún cálculo). RECYNOR y
-      RECYNOR ARICA son plantas activas; un traslado hacia ellas se descarta
-      del lado de quien despacha.
+    - PLANTAS_PROPIAS_ACTIVAS es la lista NACIONAL del grupo (diciembre 2026,
+      mismo bloque en rm/, sur/ y norte/): un traslado hacia cualquier planta
+      propia activa, de cualquier zona, se descarta del lado de quien despacha.
     - Al cargar Destinatarios, Norte NO excluye la Región Metropolitana (Sur
       sí la excluye). Una BO del norte puede despachar a un destinatario
       metropolitano y ese cruce debe funcionar.
@@ -65,12 +64,142 @@ PLANTA_IRAR_ARICA = "RECYNOR ARICA"
 
 HOJA_DESTINATARIOS = "NACIONAL"
 
-# Plantas propias activas en Norte. A diferencia de RM, esta constante SÍ se
-# usa: ver excluir_traslados_a_planta_propia().
+# ══════════════════════════════════════════════════════════════════
+# PLANTAS PROPIAS E INTEREMPRESA A NIVEL NACIONAL (diciembre 2026)
+#
+# Este bloque es IGUAL en rm/, sur/ y norte/: las zonas no son
+# compartimentos. Una BO de cualquier zona puede llevar residuos a una
+# planta propia de otra zona, y una planta puede recibir de otra planta
+# del grupo. Si se cambia aquí, se cambia en los tres archivos.
+# ══════════════════════════════════════════════════════════════════
+import re as _re_grupo
+import unicodedata as _ud_grupo
+
+# Plantas propias activas de TODO el grupo. Un traslado hacia cualquiera de
+# ellas, venga de la zona que venga, se descarta del lado de quien despacha:
+# la planta ya lo registra como Ingreso con su propio ticket.
 PLANTAS_PROPIAS_ACTIVAS = {
+    # RM
+    "GIRI",
+    "ECOFIBRAS SAN BERNARDO",
+    # Sur
+    "ECOFIBRAS CORONEL",
+    "ECOFIBRAS PLANTA TRAPÉN",
+    "ECOFIBRAS SAN JOAQUÍN",
+    "ECOFIBRAS PUERTO MONTT",
+    "ECOFIBRAS TRAPÉN",
+    # Norte
     "RECYNOR",
     "RECYNOR ARICA",
+    "IRAR ARICA",          # nombre operativo de Recynor Arica
 }
+
+# Plantas que pasan a ser activas DESDE una fecha. Los traslados anteriores
+# a esa fecha se conservan, porque la planta no los registró como Ingreso.
+PLANTAS_PROPIAS_ACTIVAS_DESDE = {
+    "IRAR LOS ÁNGELES": "2026-12-01",
+}
+
+# Empresas del grupo. Un Ingreso a una planta propia cuyo cliente es una de
+# ellas es un movimiento interempresa (Movimiento interempresa = Sí).
+EMPRESAS_GRUPO_RUT = {
+    "99545960-4": "ECOFIBRAS S.A",
+    "78874640-7": "AMBIPAR SERVICIOS DE VALORIZACIÓN (GIRI)",
+    "96824110-9": "AMBIPAR ENVIRONMENT CHILE",
+    "76738813-6": "RECYNOR SPA",
+}
+EMPRESAS_GRUPO_PALABRAS = ("ECOFIBRAS", "GIRI", "AMBIPAR", "RECYNOR")
+
+
+def _txt_grupo(x):
+    """Texto comparable: mayúsculas, sin tildes, sin puntos ni signos."""
+    if x is None:
+        return ""
+    try:
+        if pd.isna(x):
+            return ""
+    except (TypeError, ValueError):
+        pass
+    s = _ud_grupo.normalize("NFKD", str(x).upper()).encode("ascii", "ignore").decode("ascii")
+    s = s.replace(".", "")
+    s = _re_grupo.sub(r"[^A-Z0-9 ]", " ", s)
+    return _re_grupo.sub(r"\s+", " ", s).strip()
+
+
+def _rut_grupo(x):
+    """RUT comparable: solo dígitos y K (sin puntos, guion ni espacios)."""
+    return _re_grupo.sub(r"[^0-9K]", "", str(x if x is not None else "").upper())
+
+
+_PLANTAS_ACTIVAS_NORM = {_txt_grupo(n) for n in PLANTAS_PROPIAS_ACTIVAS}
+_PLANTAS_DESDE_NORM = {_txt_grupo(n): pd.Timestamp(f) for n, f in PLANTAS_PROPIAS_ACTIVAS_DESDE.items()}
+_RUTS_GRUPO = {_rut_grupo(r) for r in EMPRESAS_GRUPO_RUT}
+
+
+def mascara_traslado_a_planta_propia(destino, movimiento, fecha):
+    """True en las filas que son un traslado (o traslado externo) hacia una
+    planta propia activa del grupo, de cualquier zona."""
+    dest = pd.Series(destino).apply(_txt_grupo)
+    mov = pd.Series(movimiento).astype(str).str.strip().str.lower()
+    es_traslado = mov.ne("ingreso") & mov.ne("") & mov.ne("nan") & mov.ne("none")
+    activa = dest.isin(_PLANTAS_ACTIVAS_NORM)
+    if _PLANTAS_DESDE_NORM:
+        f = pd.to_datetime(pd.Series(fecha), errors="coerce")
+        desde = dest.map(_PLANTAS_DESDE_NORM)
+        activa = activa | (desde.notna() & f.notna() & (f >= desde))
+    return (es_traslado & activa).fillna(False).astype(bool)
+
+
+def es_empresa_grupo(cliente, rut):
+    """True si el cliente es una empresa del grupo (por RUT o por nombre)."""
+    if _rut_grupo(rut) in _RUTS_GRUPO:
+        return True
+    palabras = set(_txt_grupo(cliente).split())
+    return any(p in palabras for p in EMPRESAS_GRUPO_PALABRAS)
+
+
+def marcar_interempresa(df, p, col_cliente="Cliente", col_rut="RUT", col_mov="Movimiento"):
+    """Movimiento interempresa = Sí en todo Ingreso a planta propia cuyo
+    cliente es una empresa del grupo, de cualquier zona. Lo que ya venía
+    marcado como Sí se mantiene."""
+    if df.empty or col_cliente not in df.columns:
+        return df
+    if "Movimiento interempresa" not in df.columns:
+        df["Movimiento interempresa"] = "No"
+    df["Movimiento interempresa"] = df["Movimiento interempresa"].fillna("No")
+    es_ingreso = df[col_mov].astype(str).str.strip().str.lower().eq("ingreso")
+    rut = df[col_rut] if col_rut in df.columns else pd.Series([None] * len(df), index=df.index)
+    grupo = pd.Series(
+        [es_empresa_grupo(c, r) for c, r in zip(df[col_cliente], rut)], index=df.index
+    )
+    mask = es_ingreso & grupo
+    nuevos = mask & df["Movimiento interempresa"].ne("Sí")
+    df.loc[mask, "Movimiento interempresa"] = "Sí"
+    p(f"  • Movimientos interempresa (todo el grupo): {int(mask.sum())} "
+      f"({int(nuevos.sum())} nuevos con la regla nacional)")
+    if mask.any():
+        detalle = df.loc[mask].groupby(df.loc[mask, col_cliente].astype(str)).size().sort_values(ascending=False)
+        for cliente, n in detalle.head(10).items():
+            p(f"     → {cliente}: {n}")
+    return df
+
+
+def excluir_traslados_grupo(df, p, nombre_fuente, col_fecha="Fecha"):
+    """Descarta los traslados hacia plantas propias activas del grupo."""
+    if df.empty or "Destino" not in df.columns or "Movimiento" not in df.columns:
+        return df
+    fecha = df[col_fecha] if col_fecha in df.columns else pd.Series([None] * len(df), index=df.index)
+    mask = mascara_traslado_a_planta_propia(df["Destino"], df["Movimiento"], fecha)
+    mask.index = df.index
+    n = int(mask.sum())
+    if n > 0:
+        detalle = df.loc[mask].groupby("Destino").size().to_dict()
+        p(f"  • Traslados a planta propia descartados en {nombre_fuente}: {n}")
+        for destino, cnt in detalle.items():
+            p(f"     → {destino}: {cnt} viajes (los registra la planta como Ingreso)")
+        p(f"     Si la planta no los registró, esos {n} viajes NO quedan trazados.")
+    return df.loc[~mask].copy()
+
 
 COLUMNAS_FINALES = [
     "Fecha", "Mes", "Cliente", "RUT", "Gestor", "Contrato", "Generador",
@@ -662,20 +791,8 @@ def filtrar_cliente_resimple(df, col_cliente, nombre_fuente, p):
 
 
 def excluir_traslados_a_planta_propia(out, nombre_fuente, p):
-    if "Destino" not in out.columns or out.empty:
-        return out
-    plantas_norm = {normalizar_texto(pl) for pl in PLANTAS_PROPIAS_ACTIVAS}
-    dest_norm = out["Destino"].apply(normalizar_texto)
-    es_traslado = out["Movimiento"].astype(str).str.strip().str.lower().ne("ingreso")
-    mask = dest_norm.isin(plantas_norm) & es_traslado
-    n = int(mask.sum())
-    if n > 0:
-        detalle = out.loc[mask].groupby("Destino").size().to_dict()
-        p(f"  • Traslados a planta propia descartados en {nombre_fuente}: {n}")
-        for destino, cnt in detalle.items():
-            p(f"     → {destino}: {cnt} viajes (los registra la planta como Ingreso)")
-        p(f"     Si la planta no los registró, esos {n} viajes NO quedan trazados.")
-    return out.loc[~mask].copy()
+    """Usa la regla nacional (bloque de plantas propias del grupo, arriba)."""
+    return excluir_traslados_grupo(out, p, nombre_fuente)
 
 
 def destino_recynor(row):
@@ -692,8 +809,9 @@ def destino_recynor(row):
 def procesar_recynor(rutas, transportistas, homolog_c, homolog_g, p):
     """Recynor — planta de reciclaje Y base operacional. Iquique, Tarapacá.
 
-    Nota: ECOFIBRAS S.A. aparece como cliente frecuente. Por decisión del
-    equipo entra como cliente normal, SIN marca de movimiento interempresa.
+    Nota: ECOFIBRAS S.A. aparece como cliente frecuente. Desde diciembre 2026
+    (regla nacional) sus ingresos quedan con Movimiento interempresa = Sí,
+    igual que cualquier ingreso cuyo cliente es una empresa del grupo.
     """
     p("\n── Recynor — planta + BO (hoja INGRESOS) ──")
 
@@ -1141,6 +1259,7 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
     if "Movimiento interempresa" not in df.columns:
         df["Movimiento interempresa"] = "No"
     df["Movimiento interempresa"] = df["Movimiento interempresa"].fillna("No")
+    df = marcar_interempresa(df, p)
 
     df = unir_sinader(df, materiales, p)
     df = unir_destinatarios(df, df_dest, p)
