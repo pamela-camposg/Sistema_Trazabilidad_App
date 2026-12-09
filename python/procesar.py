@@ -77,15 +77,27 @@ NOMBRES_EXTRA_ZONA = {
     "RM": {
         "destinatarios": NOMBRES_MAESTROS["destinatarios"],
         "homologacion": NOMBRES_MAESTROS["homologacion"],
+        # BO adicionales (diciembre 2026). Opcionales: mientras el archivo se
+        # llame "PENDIENTE BBDD BO ...xlsx" no calza con estos nombres y no se lee.
+        "bo_la_calera": ["BBDD BO LA CALERA.xlsx"],
+        "bo_san_antonio": ["BBDD BO SAN ANTONIO.xlsx"],
     },
     "SUR": {
         "destinatarios": NOMBRES_MAESTROS["destinatarios"],
         "homologacion": NOMBRES_MAESTROS["homologacion"],
         "proveedores": ["BBDD PROVEEDORES MOWI.xlsx", "BBDD PROVEEDORES.xlsx"],
     },
-    # Norte no necesita ninguno: su consolidación pide exactamente las mismas
-    # claves que ya encuentra su control de calidad.
-    "NORTE": {},
+    # Norte: las BO adicionales (diciembre 2026). Opcionales: mientras el
+    # archivo se llame "PENDIENTE BBDD BO ...xlsx" no calza y no se lee.
+    "NORTE": {
+        "bo_calama": ["BBDD BO CALAMA.xlsx"],
+        "bo_antofagasta": ["BBDD BO ANTOFAGASTA.xlsx"],
+        "bo_copiapo": ["BBDD BO COPIAPÓ.xlsx"],
+        "bo_vallenar": ["BBDD BO VALLENAR.xlsx"],
+        "bo_coquimbo": ["BBDD BO COQUIMBO.xlsx"],
+        "bo_limari": ["BBDD BO LIMARÍ.xlsx"],
+        "bo_choapa": ["BBDD BO CHOAPA.xlsx"],
+    },
 }
 
 # 'destinatarios' es obligatorio para consolidar; 'homologacion' no lo es
