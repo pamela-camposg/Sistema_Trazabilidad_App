@@ -810,7 +810,38 @@ def _valor_id(v):
     # Excel entrega los correlativos como float: "45954.0" → "45954"
     if s.endswith(".0") and s[:-2].isdigit():
         s = s[:-2]
+    # Después de quitar el ".0" se vuelve a revisar: "0.0" o "000" también
+    # son "sin dato" y el ID debe quedar N/A.
+    if s.upper() in VALORES_NULOS_ID or (s.isdigit() and int(s) == 0):
+        return None
     return s or None
+
+
+# Contrato: si viene vacío o con un marcador de vacío ("-", "0", "N/A"...),
+# se deja VACÍO en el consolidado. Los números que Excel entrega como decimal
+# (261581.0) quedan enteros. Contratos con letras (por ejemplo "1A") se respetan.
+VALORES_NULOS_CONTRATO = {
+    "", "-", "--", "---", ".", "0", "S/I", "S/C", "N/A", "NA", "NONE", "NAN",
+    "NAT", "SIN CONTRATO", "SIN INFORMACION", "SIN INFORMACIÓN",
+}
+
+
+def limpiar_contrato(v):
+    """Devuelve el contrato limpio, o None si está vacío o es un marcador."""
+    if v is None:
+        return None
+    try:
+        if pd.isna(v):
+            return None
+    except (TypeError, ValueError):
+        pass
+    s = str(v).strip()
+    if s.endswith(".0") and s[:-2].isdigit():
+        s = s[:-2]
+    if s.upper() in VALORES_NULOS_CONTRATO or (s.isdigit() and int(s) == 0):
+        return None
+    # Número de contrato como número (igual que en las planillas fuente).
+    return int(s) if s.isdigit() else s
 
 
 def construir_id(df, p):
@@ -1845,6 +1876,12 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
     df = limpiar_filas_invalidas(df, p)
 
     df = construir_id(df, p)
+    _n_ctr = df["Contrato"].notna().sum() if "Contrato" in df.columns else 0
+    if "Contrato" in df.columns:
+        df["Contrato"] = df["Contrato"].map(limpiar_contrato)
+        _vacios = int(df["Contrato"].isna().sum())
+        p(f"  • Contrato: {_vacios} filas sin contrato quedan vacías "
+           f"({int(_n_ctr) - int(df['Contrato'].notna().sum())} tenían un marcador como '-' o '0')")
 
     for col in COLUMNAS_FINALES:
         if col not in df.columns:
@@ -1879,6 +1916,9 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
                 for _col in ("ID", "Origen ID"):
                     if _col in df_existente.columns:
                         df_existente[_col] = df_existente[_col].fillna("N/A")
+                # Contratos con marcador ("-", "0") en filas anteriores: también quedan vacíos.
+                if "Contrato" in df_existente.columns:
+                    df_existente["Contrato"] = df_existente["Contrato"].map(limpiar_contrato)
                 p(f"  Trazabilidad SUR existente: {len(df_existente)} filas")
             else:
                 df_existente = pd.DataFrame(columns=COLUMNAS_FINALES)
