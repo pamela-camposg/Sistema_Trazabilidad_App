@@ -64,6 +64,10 @@ NOMBRES_ARCHIVO = {
     "ecofibras":      ["BBDD ECOFIBRAS SAN BERNARDO.xlsx"],
     "proveedores":    ["BBDD PROVEEDORES.xlsx"],
     "tradicionales":  ["BBDD TRADICIONALES.xlsx"],
+    # BO adicionales (diciembre 2026): opcionales. Mientras el archivo se llame
+    # "PENDIENTE BBDD BO ...xlsx" no calza con estos nombres y no se revisa.
+    "bo_la_calera":   ["BBDD BO LA CALERA.xlsx"],
+    "bo_san_antonio": ["BBDD BO SAN ANTONIO.xlsx"],
     "giri":           ["OPERACIONES GIRI (INGRESOS Y EGRESOS).xlsx"],
     "sinader":        ["Clasificación_Residuos SINADER.xlsx", "Clasificacion_Residuos SINADER.xlsx"],
     "transportistas": ["Transportistas.xlsx"],
@@ -77,7 +81,16 @@ TABLAS = {
     "ecofibras":     "INGRESO",
     "proveedores":   "Tabla2",
     "tradicionales": "Analizado",
+    "bo_la_calera":   "Tabla_operacion",
+    "bo_san_antonio": "Tabla_operacion",
 }
+
+# BO adicionales de Zona Centro: se revisan solo si su archivo está activo.
+BO_ADICIONALES_CENTRO = {
+    "bo_la_calera":   "BO La Calera",
+    "bo_san_antonio": "BO San Antonio",
+}
+OPCIONALES = set(BO_ADICIONALES_CENTRO)
 
 
 class ArchivoFaltante(Exception):
@@ -138,6 +151,8 @@ def rutas_desde_config(base=None):
         "ecofibras":      zona / "BBDD ECOFIBRAS SAN BERNARDO.xlsx",
         "proveedores":    zona / "BBDD PROVEEDORES.xlsx",
         "tradicionales":  zona / "BBDD TRADICIONALES.xlsx",
+        "bo_la_calera":   zona / "BBDD BO LA CALERA.xlsx",
+        "bo_san_antonio": zona / "BBDD BO SAN ANTONIO.xlsx",
         "giri":           giri / "OPERACIONES GIRI (INGRESOS Y EGRESOS).xlsx",
         "sinader":        info / "Clasificación_Residuos SINADER.xlsx",
         "transportistas": info / "Transportistas.xlsx",
@@ -170,7 +185,7 @@ def rutas_desde_carpeta(carpeta):
                 break
         if encontrado:
             rutas[interno] = encontrado
-        else:
+        elif interno not in OPCIONALES:
             faltantes.append(posibles[0])
 
     if faltantes:
@@ -191,7 +206,8 @@ def verificar_rutas(rutas):
     en el quinto archivo después de haber esperado la lectura de los cuatro
     anteriores.
     """
-    faltan = [f"{k}: {v}" for k, v in rutas.items() if not Path(v).exists()]
+    faltan = [f"{k}: {v}" for k, v in rutas.items()
+              if k not in OPCIONALES and not Path(v).exists()]
     if faltan:
         detalle = "\n".join(f"    · {f}" for f in faltan)
         raise ArchivoFaltante(f"No se encontraron estos archivos:\n{detalle}")
@@ -323,6 +339,17 @@ def _mapas(dfs):
             "Observaciones": [],
             "Movimiento": [], "mov_fijo": "TRASLADO EXTERNO", "necesita_destino": True,
         },
+        **{
+            nombre: {
+                "df": dfs[clave],
+                "Fecha": ["Fecha"], "Cliente": ["Cliente"], "RUT": ["RUT"],
+                "Generador": ["Generador"], "TIPO": ["TIPO"], "Destino": ["Destino"],
+                "Peso neto": ["Peso neto", "Peso neto [kg]"],
+                "Observaciones": ["Observaciones"],
+                "Movimiento": [], "mov_fijo": "TRASLADO", "necesita_destino": True,
+            }
+            for clave, nombre in BO_ADICIONALES_CENTRO.items() if clave in dfs
+        },
         "Tradicionales": {
             "df": dfs["tradicionales"],
             "Fecha": ["Fec_salida"], "Cliente": ["Raz_social"], "RUT": ["Rut"],
@@ -385,7 +412,7 @@ def _clientes_y_generadores(dfs, p):
         (dfs["ecofibras"],     "CLIENTE",    "RUT CLIENTE", "Ecofibras"),
         (dfs["proveedores"],   "Cliente",    "RUT CLIENTE", "Proveedores"),
         (dfs["tradicionales"], "Raz_social", "Rut",         "Tradicionales"),
-    ]
+    ] + [(dfs[k], "Cliente", "RUT", n) for k, n in BO_ADICIONALES_CENTRO.items() if k in dfs]
 
     pares = []
     for df, cn, cr, origen in specs:
@@ -410,7 +437,7 @@ def _clientes_y_generadores(dfs, p):
         (dfs["giri"],          "GENERADOR", "GIRI"),
         (dfs["ecofibras"],     "GENERADOR", "Ecofibras"),
         (dfs["proveedores"],   "Generador", "Proveedores"),
-    ]
+    ] + [(dfs[k], "Generador", n) for k, n in BO_ADICIONALES_CENTRO.items() if k in dfs]
 
     gens = []
     for df, col, origen in specs_gen:
@@ -514,7 +541,7 @@ def _c5(dfs, rutas, p):
         (dfs["giri"],          "TIPO", "GIRI"),
         (dfs["ecofibras"],     "TIPO", "Ecofibras"),
         (dfs["proveedores"],   "TIPO", "Proveedores"),
-    ]
+    ] + [(dfs[k], "TIPO", n) for k, n in BO_ADICIONALES_CENTRO.items() if k in dfs]
     todos_tipos = []
     for df, col, origen in specs_tipo:
         if col in df.columns:
@@ -794,7 +821,8 @@ def controlar(rutas, ruta_salida=None, mostrar=True):
     verificar_rutas(rutas)
 
     p("\nLeyendo bases...")
-    dfs = {k: leer_tabla(rutas[k], tabla, p) for k, tabla in TABLAS.items()}
+    dfs = {k: leer_tabla(rutas[k], tabla, p) for k, tabla in TABLAS.items()
+           if k not in OPCIONALES or (k in rutas and Path(rutas[k]).exists())}
 
     p(f"  BO:            {len(dfs['bo'])} filas")
     p(f"  BO Valparaíso: {len(dfs['bo_valparaiso'])} filas")
@@ -802,6 +830,11 @@ def controlar(rutas, ruta_salida=None, mostrar=True):
     p(f"  Ecofibras:     {len(dfs['ecofibras'])} filas")
     p(f"  Proveedores:   {len(dfs['proveedores'])} filas")
     p(f"  Tradicionales: {len(dfs['tradicionales'])} filas")
+    for _k, _n in BO_ADICIONALES_CENTRO.items():
+        if _k in dfs:
+            p(f"  {_n + ':':<15}{len(dfs[_k])} filas")
+        else:
+            p(f"  {_n + ':':<15}pendiente (no se revisa)")
 
     clientes, generadores = _clientes_y_generadores(dfs, p)
     df_all = _vista_unificada(dfs, p)
