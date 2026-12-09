@@ -62,6 +62,20 @@ NOMBRES_ARCHIVO = {
 # completamente (ver documento TRZ-APP-001, sección 3.3).
 OPCIONALES = {"irar_arica"}
 
+# BO adicionales (diciembre 2026): opcionales. Mientras el archivo se llame
+# "PENDIENTE BBDD BO ...xlsx" no calza con estos nombres y no se revisa.
+BO_ADICIONALES_NORTE = {
+    "bo_calama":      ("BO_CALAMA",      ["BBDD BO CALAMA.xlsx"]),
+    "bo_antofagasta": ("BO_ANTOFAGASTA", ["BBDD BO ANTOFAGASTA.xlsx"]),
+    "bo_copiapo":     ("BO_COPIAPO",     ["BBDD BO COPIAPÓ.xlsx", "BBDD BO COPIAPO.xlsx"]),
+    "bo_vallenar":    ("BO_VALLENAR",    ["BBDD BO VALLENAR.xlsx"]),
+    "bo_coquimbo":    ("BO_COQUIMBO",    ["BBDD BO COQUIMBO.xlsx"]),
+    "bo_limari":      ("BO_LIMARI",      ["BBDD BO LIMARÍ.xlsx", "BBDD BO LIMARI.xlsx"]),
+    "bo_choapa":      ("BO_CHOAPA",      ["BBDD BO CHOAPA.xlsx"]),
+}
+NOMBRES_ARCHIVO.update({k: v[1] for k, v in BO_ADICIONALES_NORTE.items()})
+OPCIONALES |= set(BO_ADICIONALES_NORTE)
+
 
 class ArchivoFaltante(Exception):
     """Se lanza cuando falta algún archivo fuente obligatorio."""
@@ -108,6 +122,7 @@ def rutas_desde_config(base=None):
         "recynor":        zona / "BBDD RECYNOR.xlsx",
         "bo_iquique":      zona / "BBDD BO IQUIQUE.xlsx",
         "irar_arica":      zona / "BBDD IRAR ARICA.xlsx",
+        **{k: zona / v[1][0] for k, v in BO_ADICIONALES_NORTE.items()},
         "homologacion":    info / "HOMOLOGACION.xlsx",
         "destinatarios":   info / "BBDD_DESTINATARIO.xlsx",
         "sinader":         info / "Clasificación_Residuos SINADER.xlsx",
@@ -383,6 +398,24 @@ def cargar_fuentes_control(rutas, p):
         }),
     }
 
+    # BO adicionales: mismo formato que BO Talca (hoja TRASLADOS BO).
+    for clave, (origen, _) in BO_ADICIONALES_NORTE.items():
+        if clave in rutas and Path(rutas[clave]).exists():
+            raw = leer_fuente(rutas[clave], "TRASLADOS BO", p, headers_fallback=(7, 8, 0, 1))
+            fuentes[origen] = preparar_control(origen, raw, {
+                "Fecha":         ["Fecha", "FECHA"],
+                "Cliente":       ["Cliente", "CLIENTE"],
+                "RUT":           ["RUT", "RUT CLIENTE"],
+                "Generador":     ["Generador", "GENERADOR"],
+                "Transportista": ["Transportista", "TRANSPORTISTA"],
+                "Destino":       ["Destino", "DESTINO"],
+                "TIPO":          ["TIPO", "TIPO RESIDUO"],
+                "Movimiento":    ["Movimiento", "MOVIMIENTO"],
+                "Peso neto":     ["Peso neto", "Peso neto [KG]", "PESO NETO KG"],
+            })
+        else:
+            p(f"  {origen:<18} pendiente (no se revisa)")
+
     for nombre, df in fuentes.items():
         p(f"  {nombre:<18} {len(df):>6} filas | >= {FECHA_DESDE_NORTE}: {df['_desde'].sum()}")
 
@@ -424,7 +457,8 @@ def controlar(rutas, ruta_salida=None, mostrar=True):
     df_all["Movimiento_norm"] = df_all["Movimiento"].apply(
         lambda x: "Traslado" if "RETIRO" in normalizar_texto(x) else normalizar_movimiento(x)
     )
-    df_all.loc[df_all["ORIGEN"].eq("BO_IQUIQUE"), "Movimiento_norm"] = "Traslado"
+    # Todas las bases (BO Iquique y las BO adicionales): siempre Traslado.
+    df_all.loc[df_all["ORIGEN"].astype(str).str.startswith("BO_"), "Movimiento_norm"] = "Traslado"
     # IRAR Arica: planta + BO. Vacío = Ingreso.
     df_all.loc[
         df_all["ORIGEN"].eq("IRAR_ARICA") & df_all["Movimiento_norm"].isna(),
@@ -496,7 +530,7 @@ def controlar(rutas, ruta_salida=None, mostrar=True):
     # Destinos vacíos: BO Iquique siempre; Recynor solo en los RETIRO/Traslado.
     destinos_revisar = df_all.copy()
     necesita_destino_archivo = (
-        destinos_revisar["ORIGEN"].eq("BO_IQUIQUE")
+        destinos_revisar["ORIGEN"].astype(str).str.startswith("BO_")
         | (
             destinos_revisar["ORIGEN"].eq("RECYNOR")
             & destinos_revisar["Movimiento_norm"].eq("Traslado")
