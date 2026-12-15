@@ -423,12 +423,37 @@ def normalizar_movimiento(x, default=None):
     return s.strip()
 
 
+# Palabras que no identifican un establecimiento (razón social, genéricos).
+# Sirven para reconocer cuando la planilla escribe SOLO la marca:
+# "GIRI AMBIPAR", "Recynor S.A." → GIRI / RECYNOR.
+_PALABRAS_SOLO_MARCA = {"S", "A", "SA", "SPA", "LTDA", "LIMITADA", "CHILE", "AMBIPAR", "EMPRESA", "GRUPO"}
+
+
+def _es_solo_marca(n, marca, ubicacion=""):
+    """True si el texto es la marca sola, con palabras genéricas o su única ubicación."""
+    permitidas = _PALABRAS_SOLO_MARCA | {marca} | set(ubicacion.split())
+    tokens = n.split()
+    return marca in tokens and all(t in permitidas for t in tokens)
+
+
 def normalizar_destino(x, planta_si_ecofibras=None):
+    """Unifica la forma de escribir un destino. NO adivina el establecimiento.
+
+    Solo se traduce cuando el texto identifica un único lugar: la marca más
+    la ubicación ("ECOFIBRAS CORONEL", "IRAR LOS ÁNGELES") o la marca sola
+    cuando esa marca tiene un solo establecimiento ("GIRI AMBIPAR" → GIRI).
+    Cualquier otra cosa sale tal cual (en mayúsculas) y el cruce con
+    NACIONAL decide: si no existe igual, queda SIN CRUCE y va al reporte.
+
+    Antes "IRAR" en cualquier parte del texto pasaba a "IRAR LOS ÁNGELES":
+    así IRAR BAHAMONDE (Aysén) terminó con los datos de Los Ángeles.
+    """
     s = limpiar_texto(x)
     if not s:
         return None
     n = normalizar_texto(s)
-    if n in {"ECOFIBRAS", "ECOFIBRAS SA", "ECOFIBRAS S A"} and planta_si_ecofibras:
+    tokens = n.split()
+    if planta_si_ecofibras and _es_solo_marca(n, "ECOFIBRAS"):
         return planta_si_ecofibras
     if "ECOFIBRAS CORONEL" in n:
         return "ECOFIBRAS CORONEL"
@@ -442,46 +467,47 @@ def normalizar_destino(x, planta_si_ecofibras=None):
         return "ECOFIBRAS SAN JOAQUÍN"
     if "ECOFIBRAS PUERTO MONTT" in n:
         return "ECOFIBRAS PUERTO MONTT"
-    if "IRAR ARICA" in n or ("IRAR" in n and "ARICA" in n):
-        return "IRAR ARICA"
-    if "I R A R" in n or "IRAR" in n:
+    # IRAR tiene varias plantas (Los Ángeles, Arica, Bahamonde): solo se
+    # traduce si el texto dice cuál. "IRAR" solo NO se adivina.
+    es_irar = "IRAR" in tokens or "I R A R" in n
+    if es_irar and "ARICA" in tokens:
+        return "RECYNOR ARICA"   # nombre en NACIONAL de IRAR Arica
+    if es_irar and "LOS ANGELES" in n:
         return "IRAR LOS ÁNGELES"
-    if "LOS ANGELES" in n and "IRAR" in n:
-        return "IRAR LOS ÁNGELES"
-    if "RECYNOR" in n:
+    if "RECYNOR" in tokens and "ARICA" in tokens:
+        return "RECYNOR ARICA"
+    if _es_solo_marca(n, "RECYNOR", "IQUIQUE ALTO HOSPICIO"):
         return "RECYNOR"
-    if "GIRI" in n:
+    if _es_solo_marca(n, "GIRI", "QUILICURA"):
         return "GIRI"
-    if "REXIN" in n:
+    if _es_solo_marca(n, "REXIN", "MAULLIN"):
         return "REXIN"
     if n == "BDC":
         return "BDC"
     return s.strip().upper()
 
 
+# Comuna conocida de cada destino ya normalizado. Comparación EXACTA con el
+# nombre: antes bastaba con que el texto contuviera "IRAR" o "LOS ANGELES".
+# El cruce con NACIONAL deja igual la comuna oficial; esto solo sirve para
+# desempatar cuando dos establecimientos se llaman igual.
+_COMUNA_POR_DESTINO = {
+    "ECOFIBRAS CORONEL": "CORONEL",
+    "BO TRAPEN": "PUERTO MONTT",
+    "ECOFIBRAS PLANTA TRAPEN": "PUERTO MONTT",
+    "ECOFIBRAS TRAPEN": "PUERTO MONTT",
+    "ECOFIBRAS SAN JOAQUIN": "PUERTO MONTT",
+    "ECOFIBRAS PUERTO MONTT": "PUERTO MONTT",
+    "IRAR LOS ANGELES": "LOS ÁNGELES",
+    "RECYNOR ARICA": "ARICA",
+    "BDC": "LAUTARO",
+    "GIRI": "QUILICURA",
+    "RECYNOR": "IQUIQUE",
+}
+
+
 def comuna_por_destino(destino):
-    d = normalizar_texto(destino)
-    if not d:
-        return None
-    if "ECOFIBRAS CORONEL" in d:
-        return "CORONEL"
-    if "BO TRAPEN" in d:
-        return "PUERTO MONTT"
-    if "ECOFIBRAS PLANTA TRAPEN" in d:
-        return "PUERTO MONTT"
-    if "ECOFIBRAS TRAPEN" in d or "TRAPEN" in d:
-        return "PUERTO MONTT"
-    if "ECOFIBRAS SAN JOAQUIN" in d or "SAN JOAQUIN" in d:
-        return "PUERTO MONTT"
-    if "ECOFIBRAS PUERTO MONTT" in d:
-        return "PUERTO MONTT"
-    if "IRAR" in d or "I R A R" in d or "LOS ANGELES" in d:
-        return "LOS ÁNGELES"
-    if d == "BDC":
-        return "LAUTARO"
-    if "GIRI" in d:
-        return "QUILICURA"
-    return None
+    return _COMUNA_POR_DESTINO.get(normalizar_texto(destino))
 
 
 def normalizar_gestor_ambipar(x):
@@ -1508,245 +1534,394 @@ def unir_sinader(df, materiales, p):
     return df
 
 
-def unir_destinatarios(df, df_dest, p):
-    p("\n── Join con DESTINATARIOS SUR (Destino + Comuna + LER + Región) ──")
+# ══════════════════════════════════════════════════════════════════
+# CRUCE CON DESTINATARIOS (hoja NACIONAL): bloque común RM · SUR · NORTE
+# ──────────────────────────────────────────────────────────────────
+# Este bloque es IDÉNTICO en los tres consolidadores (web y PC).
+#
+# Reglas (diciembre 2026):
+#   1. La fuente de verdad es la hoja NACIONAL de BBDD_DESTINATARIO.
+#      El código solo la lee: nunca borra ni modifica filas del maestro.
+#   2. Cada movimiento se cruza con UN establecimiento. El establecimiento
+#      se identifica por NOMBRE DE FANTASÍA normalizado + CÓDIGO
+#      ESTABLECIMIENTO SINADER, y debe tener registrado el LER del
+#      movimiento.
+#   3. El nombre tiene que ser IGUAL al de NACIONAL. Solo se toleran
+#      tildes, mayúsculas, puntos y espacios dobles. No hay coincidencias
+#      parciales ("IRAR" no es "IRAR LOS ÁNGELES") ni "el primero que
+#      aparezca".
+#   4. La comuna NO es parte de la clave: solo desempata cuando hay dos
+#      establecimientos con el mismo nombre y LER (y después la región).
+#      Si aun así queda más de uno, no se adivina.
+#   5. Si no hay coincidencia exacta y única, la fila queda "SIN CRUCE"
+#      en RUT DESTINATARIO, CÓDIGO ESTABLECIMIENTO SINADER y CÓDIGO DE
+#      TRATAMIENTO SINADER. Nunca se le asigna otro destino. El Destino
+#      queda tal como venía en la planilla de origen.
+#   6. Un código de establecimiento no numérico (o vacío) se convierte en 0.
+#   7. Las filas sin cruce van a la hoja "SIN CRUCE DESTINATARIOS" del
+#      consolidado, con el motivo y sugerencias para corregir.
+#      Las sugerencias son solo una ayuda: NO se asignan.
+# ══════════════════════════════════════════════════════════════════
+import re as _re_dc
+import unicodedata as _ud_dc
+import difflib as _difflib_dc
 
+SIN_CRUCE = "SIN CRUCE"
+HOJA_SIN_CRUCE = "SIN CRUCE DESTINATARIOS"
+_DC_COLS_MAESTRO = ["RUT DESTINATARIO", "CÓDIGO ESTABLECIMIENTO SINADER", "CÓDIGO DE TRATAMIENTO SINADER"]
+_DC_COLS_REGION = [
+    "REGIÓN DE ESTABLECIMIENTO NORMALIZADA_ORIGINAL", "REGIÓN DE ESTABLECIMIETNO",
+    "REGIÓN DE ESTABLECIMIENTO", "REGION DE ESTABLECIMIENTO", "REGIÓN", "REGION",
+]
+# Palabras que no sirven para sugerir un destino parecido.
+_DC_GENERICAS = {"S", "A", "SA", "SPA", "LTDA", "LIMITADA", "CHILE", "DE", "DEL", "LA", "EL",
+                 "LOS", "LAS", "Y", "PLANTA", "RELLENO", "VERTEDERO", "SANITARIO", "BO"}
+
+
+def _dc_vacio(x):
+    if x is None:
+        return True
+    try:
+        if pd.isna(x):
+            return True
+    except (TypeError, ValueError):
+        pass
+    return str(x).strip().lower() in {"", "nan", "none", "nat"}
+
+
+def _dc_limpio(x):
+    return None if _dc_vacio(x) else str(x).strip()
+
+
+def _dc_txt(x):
+    """Normaliza un nombre para comparar: mayúsculas, sin tildes, sin puntuación."""
+    if _dc_vacio(x):
+        return ""
+    s = _ud_dc.normalize("NFKD", str(x).upper()).encode("ascii", "ignore").decode("ascii")
+    s = s.replace(".", "")
+    s = _re_dc.sub(r"[^A-Z0-9]+", " ", s)
+    return _re_dc.sub(r"\s+", " ", s).strip()
+
+
+def _dc_region(x):
+    n = _dc_txt(x)
+    for pref in ("REGION DEL ", "REGION DE ", "REGION "):
+        if n.startswith(pref):
+            n = n[len(pref):]
+    return n.replace("METROPOLITANA DE SANTIAGO", "METROPOLITANA").strip()
+
+
+def _dc_ler(x):
+    """'20 01 01', '200101', '20-01-01' → '200101'. Lo que no es LER queda como texto."""
+    t = _dc_txt(x)
+    d = _re_dc.sub(r"\D", "", t)
+    return d if len(d) == 6 else t
+
+
+def _dc_lers(x):
+    if _dc_vacio(x):
+        return []
+    partes = _re_dc.split(r"[;,\n\r/|]+", str(x))
+    return [l for l in (_dc_ler(p) for p in partes) if l]
+
+
+def _dc_numero(x, si_no_numerico):
+    """Número entero desde Excel ('5484253', '5484253.0', '5.484.253')."""
+    if _dc_vacio(x):
+        return si_no_numerico
+    s = str(x).strip()
+    if _re_dc.fullmatch(r"\d{1,3}(\.\d{3})+", s):
+        s = s.replace(".", "")
+    try:
+        v = float(s.replace(",", "."))
+    except ValueError:
+        return si_no_numerico
+    if v != v or v in (float("inf"), float("-inf")) or v != int(v):
+        return si_no_numerico
+    return int(v)
+
+
+def codigo_establecimiento(x):
+    """Regla de la base: un código de establecimiento no numérico se convierte en 0."""
+    return _dc_numero(x, 0)
+
+
+def _dc_tratamiento(x):
+    n = _dc_numero(x, None)
+    return n if n is not None else _dc_limpio(x)
+
+
+def _dc_preparar_maestro(df_dest):
+    """Una fila por establecimiento × LER, con la fila de Excel de la hoja NACIONAL."""
+    col_region = next((c for c in _DC_COLS_REGION if c in df_dest.columns), None)
+    filas = []
+    for idx, r in df_dest.iterrows():
+        k = _dc_txt(r.get("NOMBRE DE FANTASÍA"))
+        if not k:
+            continue
+        base = {
+            # header=1 → fila 1 título, fila 2 encabezado, el índice 0 es la fila 3.
+            "fila": int(idx) + 3 if isinstance(idx, (int,)) or str(idx).isdigit() else None,
+            "nombre": str(r.get("NOMBRE DE FANTASÍA")).strip(),
+            "k_nombre": k,
+            "codigo": codigo_establecimiento(r.get("CÓDIGO ESTABLECIMIENTO SINADER")),
+            "rut": _dc_limpio(r.get("RUT DESTINATARIO")),
+            "trat": _dc_tratamiento(r.get("CÓDIGO DE TRATAMIENTO SINADER")),
+            "comuna": _dc_limpio(r.get("COMUNA DE ESTABLECIMIENTO")),
+            "k_comuna": _dc_txt(r.get("COMUNA DE ESTABLECIMIENTO")),
+            "k_region": _dc_region(r.get(col_region)) if col_region else "",
+        }
+        for l in (_dc_lers(r.get("CÓDIGOS LER")) or [""]):
+            filas.append({**base, "k_ler": l})
+    por_nombre = {}
+    for f in filas:
+        por_nombre.setdefault(f["k_nombre"], []).append(f)
+    return filas, por_nombre
+
+
+def _dc_describe(cands, max_n=5):
+    vistos, out = set(), []
+    for c in cands:
+        clave = (c["k_nombre"], c["codigo"])
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        out.append(f"{c['nombre']} (cód. {c['codigo']}, {c['comuna'] or 's/comuna'}, fila {c['fila']})")
+    extra = f" y {len(vistos) - max_n} más" if len(vistos) > max_n else ""
+    return "; ".join(out[:max_n]) + extra
+
+
+def _dc_sugerencias(k_nombre, por_nombre):
+    """Nombres de NACIONAL parecidos. Solo para el reporte: nunca se asignan."""
+    tokens = {t for t in k_nombre.split() if t not in _DC_GENERICAS and len(t) >= 3}
+    parecidos = [n for n in por_nombre if tokens & set(n.split())]
+    parecidos += [n for n in _difflib_dc.get_close_matches(k_nombre, list(por_nombre), n=3, cutoff=0.8)
+                  if n not in parecidos]
+    cands = [c for n in parecidos for c in por_nombre[n]]
+    return ("Parecidos en NACIONAL (no se asignaron): " + _dc_describe(cands)) if cands else ""
+
+
+def _dc_resolver(por_nombre, k_nombre, k_ler, k_comuna, k_region):
+    """Devuelve (fila_maestro | None, motivo, detalle)."""
+    if not k_nombre:
+        return None, "Movimiento sin destino", ""
+    cands = por_nombre.get(k_nombre)
+    if not cands:
+        return None, "El destino no existe con ese nombre en la hoja NACIONAL", _dc_sugerencias(k_nombre, por_nombre)
+    if not k_ler:
+        return None, "El movimiento no tiene código LER", "Establecimientos: " + _dc_describe(cands)
+    con_ler = [c for c in cands if c["k_ler"] == k_ler]
+    if not con_ler:
+        lers = sorted({c["k_ler"] for c in cands if c["k_ler"]})
+        lers_txt = ", ".join(f"{l[:2]} {l[2:4]} {l[4:]}" if len(l) == 6 and l.isdigit() else l for l in lers)
+        return (None, f"El destino existe en NACIONAL pero no tiene registrado ese LER",
+                f"LER registrados: {lers_txt}")
+
+    def _establecimientos(lista):
+        return {(c["k_nombre"], c["codigo"]) for c in lista}
+
+    # "Familia" del nombre: establecimientos cuyo nombre EMPIEZA con el nombre
+    # escrito y tienen el mismo LER. Ej.: "HIDRONOR" (Pudahuel) también es el
+    # comienzo de "HIDRONOR CHILE S.A (COPIULEMU)". Si la planilla dice solo
+    # "HIDRONOR", no se sabe a cuál fue: la comuna o la región tienen que
+    # dejar uno solo, y ese uno tiene que ser el de nombre exacto.
+    pref = k_nombre + " "
+    familia = [c for n, lista in por_nombre.items() if n.startswith(pref)
+               for c in lista if c["k_ler"] == k_ler]
+    candidatos = con_ler + familia
+    if len(_establecimientos(candidatos)) > 1 and k_comuna:
+        f = [c for c in candidatos if c["k_comuna"] == k_comuna]
+        candidatos = f or candidatos
+    if len(_establecimientos(candidatos)) > 1 and k_region:
+        f = [c for c in candidatos if c["k_region"] and c["k_region"] == k_region]
+        candidatos = f or candidatos
+    if len(_establecimientos(candidatos)) > 1:
+        return (None, f"Ambiguo: {len(_establecimientos(candidatos))} establecimientos posibles para ese nombre y LER",
+                "Candidatos (no se asignaron): " + _dc_describe(candidatos))
+    if candidatos[0]["k_nombre"] != k_nombre:
+        return (None, "El destino no existe con ese nombre en la hoja NACIONAL",
+                "Parecido en NACIONAL (no se asignó): " + _dc_describe(candidatos))
+    con_ler = candidatos
+    if len({(c["rut"], c["trat"]) for c in con_ler}) > 1:
+        detalle = "; ".join(f"fila {c['fila']}: RUT {c['rut']}, trat. {c['trat']}" for c in con_ler)
+        return None, "Ambiguo: el establecimiento tiene más de un RUT o tratamiento para ese LER", detalle
+    return con_ler[0], "", ""
+
+
+def _dc_claves(df):
+    def col(nombre):
+        return df[nombre] if nombre in df.columns else pd.Series([None] * len(df), index=df.index)
+    return pd.DataFrame({
+        "k_nombre": col("Destino").map(_dc_txt),
+        "k_ler": col("CÓDIGOS SINADER").map(_dc_ler),
+        "k_comuna": col("Comuna Destino").map(_dc_txt),
+        "k_region": col("Región").map(_dc_region),
+    }, index=df.index)
+
+
+def _dc_unir_destinatarios(df, df_dest, p):
+    p("\n── Cruce con DESTINATARIOS (hoja NACIONAL · nombre exacto + LER · único por establecimiento) ──")
     df = df.copy()
-    dj = df_dest.copy()
+    for c in ["Destino", "Comuna Destino"] + _DC_COLS_MAESTRO:
+        if c not in df.columns:
+            df[c] = None
+    for c in ["Destino", "Comuna Destino"] + _DC_COLS_MAESTRO:
+        df[c] = df[c].astype(object)
 
-    if "Comuna Destino" in df.columns:
-        lookup_comuna = (
-            dj[["NOMBRE DE FANTASÍA", "COMUNA DE ESTABLECIMIENTO", "REGIÓN DE ESTABLECIMIENTO NORMALIZADA_ORIGINAL"]]
-            .drop_duplicates()
-            .copy()
-        )
-        lookup_comuna["_k_dest"]   = lookup_comuna["NOMBRE DE FANTASÍA"].apply(normalizar_texto)
-        lookup_comuna["_k_region"] = lookup_comuna["REGIÓN DE ESTABLECIMIENTO NORMALIZADA_ORIGINAL"].apply(normalizar_region_para_cruce)
+    filas, por_nombre = _dc_preparar_maestro(df_dest)
+    n_est = len({(f["k_nombre"], f["codigo"]) for f in filas})
+    p(f"  Maestro NACIONAL: {len(df_dest)} filas · {n_est} establecimientos · {len(filas)} pares establecimiento+LER")
+    sin_codigo = sorted({f["nombre"] for f in filas if f["codigo"] == 0})
+    if sin_codigo:
+        p(f"  ⚠ Establecimientos con código no numérico o vacío (se usa 0): {sin_codigo[:10]}")
 
-        dup = lookup_comuna.duplicated(subset=["_k_dest", "_k_region"], keep=False)
-        if dup.any():
-            amb = (
-                lookup_comuna.loc[dup, ["NOMBRE DE FANTASÍA", "REGIÓN DE ESTABLECIMIENTO NORMALIZADA_ORIGINAL", "COMUNA DE ESTABLECIMIENTO"]]
-                .drop_duplicates()
-                .values.tolist()
-            )
-            p(f"  ⚠ Destinos con más de una comuna en la misma región (se usa la primera): {amb}")
+    claves = _dc_claves(df)
+    combos = claves.drop_duplicates()
+    resultado = {}
+    for t in combos.itertuples(index=False):
+        resultado[tuple(t)] = _dc_resolver(por_nombre, t.k_nombre, t.k_ler, t.k_comuna, t.k_region)
 
-        lookup_todo = lookup_comuna.copy()
+    n_ok, n_sin, comunas_corregidas = 0, 0, {}
+    sin_detalle = {}
+    for idx, t in zip(claves.index, claves.itertuples(index=False)):
+        m, motivo, _ = resultado[tuple(t)]
+        if m is None:
+            df.at[idx, "RUT DESTINATARIO"] = SIN_CRUCE
+            df.at[idx, "CÓDIGO ESTABLECIMIENTO SINADER"] = SIN_CRUCE
+            df.at[idx, "CÓDIGO DE TRATAMIENTO SINADER"] = SIN_CRUCE
+            n_sin += 1
+            orig = df.at[idx, "__origen__"] if "__origen__" in df.columns else ""
+            k = (df.at[idx, "Destino"], df.at[idx, "CÓDIGOS SINADER"] if "CÓDIGOS SINADER" in df.columns else None, motivo)
+            sin_detalle.setdefault(k, [0, set()])
+            sin_detalle[k][0] += 1
+            sin_detalle[k][1].add(str(orig))
+            continue
+        n_ok += 1
+        com_antes = df.at[idx, "Comuna Destino"]
+        if not _dc_vacio(com_antes) and _dc_txt(com_antes) != m["k_comuna"]:
+            clave = (m["nombre"], str(com_antes).strip(), m["comuna"])
+            comunas_corregidas[clave] = comunas_corregidas.get(clave, 0) + 1
+        df.at[idx, "Destino"] = m["nombre"]
+        df.at[idx, "Comuna Destino"] = m["comuna"]
+        df.at[idx, "RUT DESTINATARIO"] = m["rut"]
+        df.at[idx, "CÓDIGO ESTABLECIMIENTO SINADER"] = m["codigo"]
+        df.at[idx, "CÓDIGO DE TRATAMIENTO SINADER"] = m["trat"]
 
-        lookup_comuna = lookup_comuna.drop_duplicates(subset=["_k_dest", "_k_region"], keep="first")
-
-        mask = df["Comuna Destino"].isna() & df["Destino"].notna()
-        if mask.any():
-            tmp_base = df.loc[mask, ["Destino", "Región"]].copy()
-            tmp_base["_k_dest"]   = tmp_base["Destino"].apply(normalizar_texto)
-            tmp_base["_k_region"] = tmp_base["Región"].apply(normalizar_region_para_cruce)
-
-            tmp = tmp_base.merge(
-                lookup_comuna[["_k_dest", "_k_region", "COMUNA DE ESTABLECIMIENTO"]],
-                on=["_k_dest", "_k_region"],
-                how="left",
-            )
-
-            falta = tmp["COMUNA DE ESTABLECIMIENTO"].isna()
-            if falta.any():
-                comunas_por_dest = (
-                    lookup_todo[["_k_dest", "COMUNA DE ESTABLECIMIENTO"]]
-                    .drop_duplicates()
-                    .groupby("_k_dest")["COMUNA DE ESTABLECIMIENTO"]
-                    .agg(list)
-                )
-                unicos = comunas_por_dest[comunas_por_dest.apply(len) == 1]
-                ambiguos = comunas_por_dest[comunas_por_dest.apply(len) > 1]
-
-                lookup_solo_dest = pd.DataFrame({
-                    "_k_dest": unicos.index,
-                    "_comuna_fb": [v[0] for v in unicos.values],
-                })
-
-                tmp = tmp.merge(lookup_solo_dest, on="_k_dest", how="left")
-                tmp["COMUNA DE ESTABLECIMIENTO"] = tmp["COMUNA DE ESTABLECIMIENTO"].fillna(tmp["_comuna_fb"])
-
-                n_fb = int(tmp.loc[falta, "COMUNA DE ESTABLECIMIENTO"].notna().sum())
-                if n_fb:
-                    p(f"  • Comuna rellenada por nombre de destino (destinatario en otra región): {n_fb} filas")
-
-                pendientes = set(tmp.loc[tmp["COMUNA DE ESTABLECIMIENTO"].isna(), "_k_dest"])
-                choque = sorted(pendientes & set(ambiguos.index))
-                if choque:
-                    p(f"  ⚠ Comuna NO rellenada: estos destinos tienen varias comunas en el maestro "
-                      f"y no se puede deducir cuál corresponde. Completar la Comuna Destino en el archivo fuente:")
-                    for k in choque[:10]:
-                        p(f"     · {k} → comunas posibles: {ambiguos[k]}")
-
-            if len(tmp) != int(mask.sum()):
-                p(f"  ⚠ Merge de comuna cambió el largo ({int(mask.sum())} → {len(tmp)}); "
-                  f"se omite el relleno automático de Comuna Destino. REVISAR maestro de destinatarios.")
-            else:
-                df.loc[mask, "Comuna Destino"] = tmp["COMUNA DE ESTABLECIMIENTO"].values
-                n_rell = int(tmp["COMUNA DE ESTABLECIMIENTO"].notna().sum())
-                p(f"  • Comuna Destino rellenada desde maestro: {n_rell}/{int(mask.sum())} filas")
-
-    df["_k_dest"]   = df["Destino"].apply(normalizar_texto)
-    df["_k_comuna"] = df["Comuna Destino"].apply(normalizar_texto)
-    df["_k_ler"]    = df["CÓDIGOS SINADER"].apply(normalizar_ler)
-    df["_k_region"] = df["Región"].apply(normalizar_region_para_cruce)
-
-    dj["_k_dest"]   = dj["NOMBRE DE FANTASÍA"].apply(normalizar_texto)
-    dj["_k_comuna"] = dj["COMUNA DE ESTABLECIMIENTO"].apply(normalizar_texto)
-    dj["_k_region"] = dj["REGIÓN DE ESTABLECIMIENTO NORMALIZADA_ORIGINAL"].apply(normalizar_region_para_cruce)
-
-    # Celda vacía: con pandas 3 astype(str) deja el vacío como NaN (antes lo
-    # convertía en el texto "nan") y re.split fallaba con "expected string,
-    # got float". Un destinatario sin LER se marca con una clave que no calza
-    # con ningún código real, igual que pasaba antes con "nan".
-    def _separar_ler(s):
-        if pd.isna(s) or not str(s).strip():
-            return ["SIN LER"]
-        s = str(s)
-        return [t for t in re.split(r"[;,\n\r/|]+", s) if t.strip()] or [s]
-
-    sin_ler = dj.loc[dj["CÓDIGOS LER"].isna() | dj["CÓDIGOS LER"].astype(str).str.strip().isin(["", "nan"]),
-                     "NOMBRE DE FANTASÍA"].unique().tolist()
-    if sin_ler:
-        p(f"  ⚠ Destinatarios sin CÓDIGOS LER en el maestro (no se pueden cruzar por LER): {sin_ler}")
-
-    dj["_ler_lista"] = dj["CÓDIGOS LER"].apply(_separar_ler)
-    n_dj_antes = len(dj)
-    dj = dj.explode("_ler_lista")
-    dj["_k_ler"] = dj["_ler_lista"].apply(normalizar_ler)
-    if len(dj) != n_dj_antes:
-        p(f"  • Maestro expandido por multi-LER: {n_dj_antes} → {len(dj)} filas")
-
-    cols_merge = [
-        "_k_dest", "_k_comuna", "_k_ler", "_k_region",
-        "CÓDIGO ESTABLECIMIENTO SINADER", "RUT DESTINATARIO", "CÓDIGO DE TRATAMIENTO SINADER",
-    ]
-
-    dj_merge = dj[cols_merge].drop_duplicates(subset=["_k_dest", "_k_comuna", "_k_ler", "_k_region"], keep="first")
-
-    n_antes = len(df)
-
-    # Pasada 1: cruce con región
-    df = df.merge(dj_merge, on=["_k_dest", "_k_comuna", "_k_ler", "_k_region"], how="left")
-    df = df.sort_values("__idx__").drop_duplicates(subset=["__idx__"], keep="first")
-
-    n_match_p1 = df["RUT DESTINATARIO"].notna().sum()
-    p(f"  Pasada 1 (con región): {n_match_p1}/{n_antes} matchearon")
-
-    # Pasada 2: sin región
-    sin_match = df["RUT DESTINATARIO"].isna()
-    if sin_match.any():
-        dj_sin_region = dj[
-            ["_k_dest", "_k_comuna", "_k_ler", "CÓDIGO ESTABLECIMIENTO SINADER", "RUT DESTINATARIO", "CÓDIGO DE TRATAMIENTO SINADER"]
-        ].drop_duplicates(subset=["_k_dest", "_k_comuna", "_k_ler"], keep="first")
-
-        tmp_sin = df.loc[sin_match, ["__idx__", "_k_dest", "_k_comuna", "_k_ler"]].merge(
-            dj_sin_region, on=["_k_dest", "_k_comuna", "_k_ler"], how="left"
-        )
-
-        matched_p2 = tmp_sin["RUT DESTINATARIO"].notna()
-        n_match_p2 = matched_p2.sum()
-        p(f"  Pasada 2 (sin región): {n_match_p2} adicionales matchearon")
-
-        if n_match_p2 > 0:
-            idx_p2 = tmp_sin.loc[matched_p2, "__idx__"].values
-            for col in ["RUT DESTINATARIO", "CÓDIGO ESTABLECIMIENTO SINADER", "CÓDIGO DE TRATAMIENTO SINADER"]:
-                df.loc[df["__idx__"].isin(idx_p2), col] = (
-                    tmp_sin.loc[matched_p2].set_index("__idx__")[col].reindex(idx_p2).values
-                )
-
-    # Pasada 3: solo destino + LER
-    sin_match3 = df["RUT DESTINATARIO"].isna()
-    if sin_match3.any():
-        ruts_por_par = (
-            dj[["_k_dest", "_k_ler", "RUT DESTINATARIO"]]
-            .dropna(subset=["RUT DESTINATARIO"])
-            .drop_duplicates()
-            .groupby(["_k_dest", "_k_ler"])["RUT DESTINATARIO"]
-            .nunique()
-        )
-        pares_unicos = set(ruts_por_par[ruts_por_par == 1].index)
-        pares_ambiguos = sorted(ruts_por_par[ruts_por_par > 1].index)[:10]
-
-        dj_dest_ler = dj[
-            ["_k_dest", "_k_ler", "CÓDIGO ESTABLECIMIENTO SINADER", "RUT DESTINATARIO", "CÓDIGO DE TRATAMIENTO SINADER"]
-        ].copy()
-        dj_dest_ler = dj_dest_ler[
-            dj_dest_ler.set_index(["_k_dest", "_k_ler"]).index.isin(pares_unicos)
-        ].drop_duplicates(subset=["_k_dest", "_k_ler"], keep="first")
-
-        tmp3 = df.loc[sin_match3, ["__idx__", "_k_dest", "_k_ler"]].merge(
-            dj_dest_ler, on=["_k_dest", "_k_ler"], how="left"
-        )
-
-        matched_p3 = tmp3["RUT DESTINATARIO"].notna()
-        n_match_p3 = int(matched_p3.sum())
-        p(f"  Pasada 3 (destino + LER, solo casos inequívocos): {n_match_p3} adicionales matchearon")
-
-        if pares_ambiguos:
-            p(f"  ⚠ Pares destino+LER con más de un RUT destinatario (NO se cruzaron): {pares_ambiguos}")
-
-        if n_match_p3 > 0:
-            idx_p3 = tmp3.loc[matched_p3, "__idx__"].values
-            for col in ["RUT DESTINATARIO", "CÓDIGO ESTABLECIMIENTO SINADER", "CÓDIGO DE TRATAMIENTO SINADER"]:
-                df.loc[df["__idx__"].isin(idx_p3), col] = (
-                    tmp3.loc[matched_p3].set_index("__idx__")[col].reindex(idx_p3).values
-                )
-
-    df = df.drop(columns=["_k_dest", "_k_comuna", "_k_ler", "_k_region"], errors="ignore")
-
-    p(f"  {'✓' if len(df) == n_antes else '⚠'} JOIN TOTAL: {n_antes} → {len(df)} filas")
-
-    sin = df[df["RUT DESTINATARIO"].isna()][
-        ["__origen__", "Destino", "Comuna Destino", "Región", "CÓDIGOS SINADER"]
-    ].copy()
-
-    if len(sin) > 0:
-        agrupado = (
-            sin.groupby(["Destino", "Comuna Destino", "Región", "CÓDIGOS SINADER"], dropna=False)["__origen__"]
-            .agg(lambda x: ", ".join(sorted(set(map(str, x)))))
-            .reset_index()
-            .rename(columns={"__origen__": "ORIGENES"})
-        )
-
-        p(f"  ⚠ {len(agrupado)} combinaciones sin match en Destinatarios:")
-        for _, r in agrupado.head(30).iterrows():
-            p(
-                f"     [{r['ORIGENES']}] {r['Destino']} | {r['Comuna Destino']} | "
-                f"{r['Región']} | {r['CÓDIGOS SINADER']}"
-            )
-
-        p("  ── Comparación contra el maestro de destinatarios ──")
-        for d in sorted(set(sin["Destino"].dropna().astype(str)))[:15]:
-            k = normalizar_texto(d)
-            cand = dj[dj["_k_dest"] == k]
-            if cand.empty:
-                p(f"     ✗ '{d}': NO existe en el maestro. Revisar NOMBRE DE FANTASÍA "
-                  f"en la hoja NACIONAL.")
-                continue
-            comunas  = sorted(set(cand["COMUNA DE ESTABLECIMIENTO"].dropna().astype(str)))
-            regiones = sorted(set(cand["REGIÓN DE ESTABLECIMIENTO NORMALIZADA_ORIGINAL"].dropna().astype(str)))
-            lers     = sorted(set(cand["_k_ler"].dropna().astype(str)))
-            lers_mov = sorted(set(sin.loc[sin["Destino"].astype(str) == d, "CÓDIGOS SINADER"]
-                                  .dropna().astype(str).apply(normalizar_ler)))
-            p(f"     ℹ '{d}' en maestro → comuna: {comunas} | región: {regiones}")
-            p(f"        LER maestro: {lers[:12]}")
-            p(f"        LER movimiento: {lers_mov}")
-            faltan = [x for x in lers_mov if x and x not in lers]
-            if faltan:
-                p(f"        ✗ CAUSA: el código {faltan} no está autorizado para este destinatario "
-                  f"en el maestro. Agregarlo a CÓDIGOS LER o revisar el TIPO del movimiento.")
-
-        pm = agrupado[agrupado["Destino"].astype(str).str.upper().str.contains("TRAP|SAN JOAQU", na=False, regex=True)]
-        if len(pm) > 0:
-            p("  ⚠ Nota: si ECOFIBRAS TRAPÉN o ECOFIBRAS SAN JOAQUÍN no cruzan, revisa que existan")
-            p(f"     en la hoja '{HOJA_DESTINATARIOS}' con columna CÓDIGOS LER.")
-
+    p(f"  ✓ Cruzaron: {n_ok}/{len(df)} filas")
+    if comunas_corregidas:
+        p("  • Comuna Destino corregida con la de NACIONAL (la de la planilla no coincidía):")
+        for (nom, antes, despues), n in sorted(comunas_corregidas.items(), key=lambda x: -x[1])[:15]:
+            p(f"     · {nom}: '{antes}' → '{despues}' ({n} filas)")
+    if n_sin:
+        p(f"  ⚠ {n_sin} filas quedaron {SIN_CRUCE} (no se les asignó ningún destino). "
+          f"Detalle en la hoja '{HOJA_SIN_CRUCE}':")
+        for (dest, ler, motivo), (n, origs) in sorted(sin_detalle.items(), key=lambda x: -x[1][0])[:30]:
+            p(f"     [{', '.join(sorted(origs))}] {dest} | LER {ler} | {n} filas → {motivo}")
     else:
-        p("  ✓ Todos los destinos encontraron match en Destinatarios")
-
+        p("  ✓ Todas las filas cruzaron con un único establecimiento de NACIONAL")
     return df
+
+
+_DC_COLS_REPORTE = [
+    "Fecha", "Cliente", "RUT", "Generador", "Patente de Camión", "ID", "TIPO", "CÓDIGOS SINADER",
+    "Peso neto (kg)", "Destino", "Comuna Destino", "Región",
+]
+
+
+def reporte_sin_cruce(df, df_dest):
+    """Filas del consolidado sin datos de destinatario, con motivo y sugerencias.
+
+    Incluye las marcadas SIN CRUCE y las filas antiguas (modo acumulativo)
+    que quedaron con RUT DESTINATARIO vacío.
+    """
+    if df is None or len(df) == 0 or "RUT DESTINATARIO" not in df.columns:
+        return pd.DataFrame()
+    rut = df["RUT DESTINATARIO"]
+    mask = rut.map(_dc_vacio) | (rut.astype(str).str.strip() == SIN_CRUCE)
+    if not mask.any():
+        return pd.DataFrame()
+    _, por_nombre = _dc_preparar_maestro(df_dest)
+    pos = pd.Series(range(len(df)), index=df.index)
+    sub = df.loc[mask]
+    claves = _dc_claves(sub)
+    filas = []
+    for idx, t in zip(sub.index, claves.itertuples(index=False)):
+        m, motivo, detalle = _dc_resolver(por_nombre, t.k_nombre, t.k_ler, t.k_comuna, t.k_region)
+        if m is not None:
+            motivo = "Fila antigua sin datos de destino: hoy SÍ cruza con NACIONAL"
+            detalle = f"Cruzaría con {m['nombre']} (cód. {m['codigo']}). Re-procesar para completarla."
+        fila = {"__index__": idx, "Fila en consolidado": int(pos[idx]) + 2}
+        for c in _DC_COLS_REPORTE:
+            if c in sub.columns:
+                fila[c] = sub.at[idx, c]
+        fila["Motivo"] = motivo
+        fila["Detalle / sugerencias"] = detalle
+        filas.append(fila)
+    return pd.DataFrame(filas)
+
+
+def escribir_hoja_sin_cruce(ruta, df_rep, p):
+    """Escribe (o borra si no hay filas) la hoja de filas sin cruce en el Excel."""
+    try:
+        wb = load_workbook(ruta)
+    except Exception as e:  # el consolidado ya se guardó; esto es solo el reporte
+        p(f"  ⚠ No se pudo abrir {Path(ruta).name} para el reporte sin cruce: {e}")
+        return
+    if HOJA_SIN_CRUCE in wb.sheetnames:
+        del wb[HOJA_SIN_CRUCE]
+    if df_rep is not None and len(df_rep) > 0:
+        ws = wb.create_sheet(HOJA_SIN_CRUCE)
+        cols = [c for c in df_rep.columns if c != "__index__"]
+        ws.append(cols)
+        for r in df_rep[cols].itertuples(index=False):
+            ws.append([None if _dc_vacio(v) else (v.to_pydatetime() if hasattr(v, "to_pydatetime") else v)
+                       for v in r])
+        for celda in ws[1]:
+            celda.font = Font(bold=True, color="FFFFFFFF")
+            celda.fill = PatternFill("solid", fgColor="FFB00020")
+        ws.freeze_panes = "A2"
+        for letra, ancho in zip("ABCDEFGHIJKLMNOP", [10, 12, 30, 12, 34, 12, 12, 26, 12, 12, 28, 16, 22, 52, 80]):
+            ws.column_dimensions[letra].width = ancho
+    try:
+        wb.save(ruta)
+        if df_rep is not None and len(df_rep) > 0:
+            p(f"  ⚠ Hoja '{HOJA_SIN_CRUCE}': {len(df_rep)} filas para revisar en {Path(ruta).name}")
+    except Exception as e:
+        p(f"  ⚠ No se pudo guardar la hoja '{HOJA_SIN_CRUCE}': {e}")
+
+
+def avisar_cambio_de_destino(df_existente, df_nuevas, p):
+    """Modo acumulativo: avisa filas nuevas que ya existían con OTRO destino.
+
+    La llave de duplicados incluye Destino. Si una corrida anterior cruzó mal
+    un destino y ahora sale corregido, la fila corregida entra como nueva y la
+    antigua sigue en la base: el peso quedaría contado dos veces.
+    """
+    llave = ["Fecha", "Cliente", "ID", "TIPO", "Peso neto (kg)"]
+    if df_existente is None or df_existente.empty or df_nuevas.empty:
+        return
+    if not all(c in df_existente.columns and c in df_nuevas.columns for c in llave + ["Destino"]):
+        return
+    def _k(d):
+        return d[llave].astype(str).apply(lambda s: s.str.strip()).apply(tuple, axis=1)
+    k_exist = _k(df_existente)
+    k_nuevas = _k(df_nuevas)
+    choque = k_nuevas.isin(set(k_exist))
+    if choque.any():
+        destinos_antes = {k: int(v) for k, v in df_existente.loc[k_exist.isin(set(k_nuevas[choque])), "Destino"]
+                          .astype(str).value_counts().head(5).items()}
+        destinos_ahora = {k: int(v) for k, v in df_nuevas.loc[choque, "Destino"]
+                          .astype(str).value_counts().head(5).items()}
+        p(f"  ⚠ {int(choque.sum())} filas nuevas ya estaban en la base con OTRO destino "
+          f"(antes: {destinos_antes} · ahora: {destinos_ahora}). "
+          f"Se agregan igual: revisar y borrar las antiguas, o correr en modo RESET.")
+
+
+# ═══════════════════ FIN BLOQUE CRUCE DESTINATARIOS ═══════════════════
+
+
+def unir_destinatarios(df, df_dest, p):
+    return _dc_unir_destinatarios(df, df_dest, p)
 
 
 def limpiar_filas_invalidas(df, p):
@@ -1897,6 +2072,8 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
         ruta_prueba = ruta_prueba.with_name(f"{ruta_prueba.stem}_{sello}{ruta_prueba.suffix}")
         p(f"\n── Modo PRUEBA — guardando {ruta_prueba.name} ──")
         guardar_excel(df, ruta_prueba, p)
+        sin_cruce = reporte_sin_cruce(df, df_dest)
+        escribir_hoja_sin_cruce(ruta_prueba, sin_cruce, p)
         df_final = df
     else:
         ruta_destino = Path(rutas["destino_real"])
@@ -1942,6 +2119,7 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
             p(f"  Filas nuevas a agregar: {len(df_nuevas)}")
             p(f"  Duplicadas omitidas:    {len(df) - len(df_nuevas)}")
 
+            avisar_cambio_de_destino(df_existente, df_nuevas, p)
             df_final = pd.concat([df_existente, df_nuevas], ignore_index=True)
 
         for col in COLUMNAS_FINALES:
@@ -1951,6 +2129,8 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
 
         p(f"  Total final SUR: {len(df_final)} filas")
         guardar_excel(df_final, ruta_destino, p)
+        sin_cruce = reporte_sin_cruce(df_final, df_dest)
+        escribir_hoja_sin_cruce(ruta_destino, sin_cruce, p)
 
     p("\n" + "═" * 72)
     p("  CONSOLIDACIÓN SUR COMPLETADA ✓")
@@ -1961,6 +2141,7 @@ def consolidar(rutas, ruta_prueba=None, ruta_log=None, modo_reset=False,
         "filas": len(df_final),
         "columnas": len(df_final.columns),
         "log": p.texto(),
+        "sin_cruce": sin_cruce,
     }
 
 
