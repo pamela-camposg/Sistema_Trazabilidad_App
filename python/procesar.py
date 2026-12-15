@@ -409,7 +409,7 @@ def _etiqueta_periodo(anio, mes):
     return f"{_MESES[mes]} {anio}"
 
 
-def _recorte_mensual(df, periodo, carpeta_salida, log, formatear=None, zona="RM"):
+def _recorte_mensual(df, periodo, carpeta_salida, log, formatear=None, zona="RM", sin_cruce=None):
     """Genera el archivo con solo las filas del mes elegido.
 
     Devuelve {archivo, filas, kilos, alertas, resumen_meses} o None si no se
@@ -453,9 +453,20 @@ def _recorte_mensual(df, periodo, carpeta_salida, log, formatear=None, zona="RM"
     nombre = f"MES_{anio}-{mes:02d}_{zona}.xlsx"
     ruta = Path(carpeta_salida) / nombre
     hoja_mes = f"{_MESES[mes]}_{anio}"[:31]
+    # Filas del mes que no cruzaron con la hoja NACIONAL de destinatarios.
+    # Van en una hoja aparte del mismo archivo, con el motivo, para corregir
+    # ANTES de armar certificados y la declaración SINADER.
+    sc_mes = pd.DataFrame()
+    if sin_cruce is not None and len(sin_cruce) > 0 and "__index__" in sin_cruce.columns:
+        sc_mes = sin_cruce[sin_cruce["__index__"].isin(del_mes.index)].copy()
+        fila_mes = pd.Series(range(2, len(del_mes) + 2), index=del_mes.index)
+        sc_mes.insert(0, "Fila en archivo del mes", sc_mes["__index__"].map(fila_mes).astype(int))
+        sc_mes = sc_mes.drop(columns=["__index__", "Fila en consolidado"], errors="ignore")
     with pd.ExcelWriter(ruta, engine="openpyxl") as w:
         del_mes.to_excel(w, sheet_name=hoja_mes, index=False)
         _pintar(w, hoja_mes, del_mes.columns, formatear)
+        if len(sc_mes) > 0:
+            sc_mes.to_excel(w, sheet_name="SIN CRUCE DESTINATARIOS", index=False)
 
     log.append(f"  Recorte de {etiqueta}: {len(del_mes)} fila(s) → {nombre}")
 
@@ -487,6 +498,19 @@ def _recorte_mensual(df, periodo, carpeta_salida, log, formatear=None, zona="RM"
                        ". Esas filas NO están en el archivo del mes. Puede ser "
                        "un error de tipeo en la fecha, o que subiste una "
                        "carpeta más nueva de la que creías.",
+        })
+    if len(sc_mes) > 0:
+        resumen_sc = (sc_mes.groupby(["Destino", "Motivo"], dropna=False).size()
+                      .sort_values(ascending=False).head(5))
+        alertas.append({
+            "titulo": f"Hay {len(sc_mes)} fila(s) de {etiqueta} SIN CRUCE con destinatarios",
+            "detalle": "Quedaron sin RUT, código de establecimiento ni tratamiento "
+                       "(dicen SIN CRUCE): no se les asignó ningún destino. Están en la "
+                       "hoja 'SIN CRUCE DESTINATARIOS' del archivo del mes, con el motivo. "
+                       "Corregir el nombre del destino en la planilla de origen o "
+                       "agregar el establecimiento/LER en la hoja NACIONAL, y volver a "
+                       "procesar. Principales: " + "; ".join(
+                           f"{d} ({n}) → {m}" for (d, m), n in resumen_sc.items()),
         })
     if sin_fecha > 0:
         alertas.append({
@@ -1832,7 +1856,8 @@ def _procesar_zona(zona, carpeta_entrada, carpeta_salida, log, periodo=None):
     log.append("")
     log.append("── Recorte del mes ──")
     formatear = getattr(mod_consolidar, "formatear_encabezado", None)
-    mensual = _recorte_mensual(res["consolidado"], periodo, salida, log, formatear, zona)
+    mensual = _recorte_mensual(res["consolidado"], periodo, salida, log, formatear, zona,
+                               sin_cruce=res.get("sin_cruce"))
 
     # Las revisiones también se acotan al mes que está cerrando la operadora.
     cc_mes = rev_mes = None
