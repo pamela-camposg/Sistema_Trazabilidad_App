@@ -100,8 +100,10 @@ PLANTAS_PROPIAS_ACTIVAS_DESDE = {
     "IRAR LOS ÁNGELES": "2026-12-01",
 }
 
-# Empresas del grupo. Un Ingreso a una planta propia cuyo cliente es una de
-# ellas es un movimiento interempresa (Movimiento interempresa = Sí).
+# Empresas del grupo. Sirven para reconocer movimientos entre plantas
+# (Movimiento interempresa = Sí, ver marcar_interempresa) y no deben
+# confundirse con el cliente intercompany (empresa del grupo que factura a
+# un cliente externo, con el cliente real en Generador).
 EMPRESAS_GRUPO_RUT = {
     "99545960-4": "ECOFIBRAS S.A",
     "78874640-7": "AMBIPAR SERVICIOS DE VALORIZACIÓN (GIRI)",
@@ -158,31 +160,79 @@ def es_empresa_grupo(cliente, rut):
     return any(p in palabras for p in EMPRESAS_GRUPO_PALABRAS)
 
 
-def marcar_interempresa(df, p, col_cliente="Cliente", col_rut="RUT", col_mov="Movimiento"):
-    """Movimiento interempresa = Sí en todo Ingreso a planta propia cuyo
-    cliente es una empresa del grupo, de cualquier zona. Lo que ya venía
-    marcado como Sí se mantiene."""
+def _planta_de(x):
+    """Planta del grupo a la que se refiere un texto (destino, cliente o
+    generador), o None si no nombra una planta del grupo. Sirve para saber si
+    dos textos hablan de la misma planta: "ECOFIBRAS SAN BERNARDO" y
+    "ECOFIBRAS (SAN BERNARDO)" dan lo mismo."""
+    t = _txt_grupo(x)
+    if not t:
+        return None
+    palabras = t.split()
+    if "GIRI" in palabras or "VALORIZACION" in palabras:
+        return "GIRI"
+    if "IRAR" in palabras and "ARICA" in palabras:
+        return "RECYNOR ARICA"          # IRAR Arica = nombre operativo de Recynor Arica
+    if "ECOFIBRAS" in palabras and ("TRAPEN" in palabras or "JOAQUIN" in palabras
+                                    or ("PUERTO" in palabras and "MONTT" in palabras)):
+        return "ECOFIBRAS PUERTO MONTT"  # Planta Trapén y San Joaquín = Ecofibras Puerto Montt
+    for marca in ("ECOFIBRAS", "RECYNOR", "IRAR"):
+        if marca in palabras:
+            resto = [w for w in palabras if w not in _RELLENO_PLANTA and w != marca]
+            return " ".join([marca] + resto)
+    return None
+
+
+_RELLENO_PLANTA = {"S", "A", "SA", "LTDA", "LIMITADA", "SPA", "PLANTA", "SUC", "SUCURSAL"}
+_PLANTAS_TODAS = {_planta_de(n) for n in list(PLANTAS_PROPIAS_ACTIVAS) + list(PLANTAS_PROPIAS_ACTIVAS_DESDE)}
+
+
+def marcar_interempresa(df, p, col_cliente="Cliente", col_rut="RUT", col_mov="Movimiento",
+                        col_generador="Generador", col_destino="Destino"):
+    """Movimiento interempresa = Sí solo en los movimientos ENTRE PLANTAS del
+    grupo: un Ingreso a una planta propia que viene de OTRA planta del grupo.
+
+    Se reconoce que viene de otra planta cuando:
+      a) el Cliente es GIRI (Ambipar Servicios de Valorización) y la planta
+         que recibe no es GIRI (ej. GIRI -> Ecofibras San Bernardo), o
+      b) el Cliente es una empresa del grupo y el Generador es otra planta
+         del grupo (ej. Cliente ECOFIBRAS S.A, Generador ECOFIBRAS (PUERTO
+         MONTT), Destino GIRI).
+
+    NO es interempresa el cliente intercompany: una empresa del grupo que
+    factura a un cliente externo, con el cliente real en Generador (ej.
+    Cliente AMBIPAR ENVIRONMENT, Generador MALL PLAZA NORTE; o Cliente
+    ECOFIBRAS S.A, Generador ARCOPRIME, Destino RECYNOR). Esos quedan en No.
+
+    La columna se recalcula completa: todo lo que no cumple la regla queda No."""
     if df.empty or col_cliente not in df.columns:
         return df
-    if "Movimiento interempresa" not in df.columns:
-        df["Movimiento interempresa"] = "No"
-    df["Movimiento interempresa"] = df["Movimiento interempresa"].fillna("No")
-    es_ingreso = df[col_mov].astype(str).str.strip().str.lower().eq("ingreso")
-    rut = df[col_rut] if col_rut in df.columns else pd.Series([None] * len(df), index=df.index)
-    grupo = pd.Series(
-        [es_empresa_grupo(c, r) for c, r in zip(df[col_cliente], rut)], index=df.index
-    )
-    mask = es_ingreso & grupo
-    nuevos = mask & df["Movimiento interempresa"].ne("Sí")
-    df.loc[mask, "Movimiento interempresa"] = "Sí"
-    p(f"  • Movimientos interempresa (todo el grupo): {int(mask.sum())} "
-      f"({int(nuevos.sum())} nuevos con la regla nacional)")
-    if mask.any():
-        detalle = df.loc[mask].groupby(df.loc[mask, col_cliente].astype(str)).size().sort_values(ascending=False)
-        for cliente, n in detalle.head(10).items():
-            p(f"     → {cliente}: {n}")
-    return df
+    n = len(df)
+    vacio = pd.Series([None] * n, index=df.index)
+    cliente = df[col_cliente]
+    rut = df[col_rut] if col_rut in df.columns else vacio
+    gen = df[col_generador] if col_generador in df.columns else vacio
+    dest = df[col_destino] if col_destino in df.columns else vacio
 
+    es_ingreso = df[col_mov].astype(str).str.strip().str.lower().eq("ingreso")
+    planta_dest = dest.apply(_planta_de)
+    a_planta_propia = planta_dest.isin(_PLANTAS_TODAS)
+    planta_cli = cliente.apply(_planta_de)
+    planta_gen = gen.apply(_planta_de)
+    grupo = pd.Series([es_empresa_grupo(c, r) for c, r in zip(cliente, rut)], index=df.index)
+
+    desde_giri = planta_cli.eq("GIRI") & planta_dest.ne("GIRI")
+    desde_otra_planta = grupo & planta_gen.notna() & planta_gen.ne(planta_dest)
+    mask = (es_ingreso & a_planta_propia & (desde_giri | desde_otra_planta)).fillna(False).astype(bool)
+
+    df["Movimiento interempresa"] = mask.map({True: "Sí", False: "No"})
+    p(f"  • Movimientos interempresa (entre plantas del grupo): {int(mask.sum())}")
+    if mask.any():
+        sub = df.loc[mask]
+        detalle = sub.groupby([planta_gen.loc[mask].fillna("GIRI"), sub[col_destino].astype(str)]).size()
+        for (origen, destino), cnt in detalle.sort_values(ascending=False).head(10).items():
+            p(f"     → {origen} → {destino}: {cnt}")
+    return df
 
 def excluir_traslados_grupo(df, p, nombre_fuente, col_fecha="Fecha"):
     """Descarta los traslados hacia plantas propias activas del grupo."""
